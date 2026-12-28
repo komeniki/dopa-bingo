@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ドパビンゴ</title>
-<meta name="description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、15種類のカメラ演出で番号が出ます。">
-<meta property="og:title" content="ドパビンゴ"><meta property="og:description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、15種類のカメラ演出で番号が出ます。"><meta property="og:type" content="website">
+<meta name="description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、16種類のカメラ演出で番号が出ます。">
+<meta property="og:title" content="ドパビンゴ"><meta property="og:description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、16種類のカメラ演出で番号が出ます。"><meta property="og:type" content="website">
 <meta name="theme-color" content="#4a0410">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest">
-<meta property="og:url" content="https://komeniki.github.io/dopa-bingo/"><meta property="og:image" content="https://komeniki.github.io/dopa-bingo/icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://dopa.komeniki.me/"><meta property="og:image" content="https://dopa.komeniki.me/icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="./vendor/fonts/fonts.css">
 <script type="importmap">
 {"imports":{
@@ -377,6 +377,16 @@ class Sound {
   key(i) { const m = 72 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24][i % 15]; this.tone(this.hz(m), .7, { type: 'sine', v: .32, rev: 1 }); this.tone(this.hz(m + 24), .15, { type: 'sine', v: .1 }); }
   click() { this.tone(900, .05, { v: .08 }); }
   press() { this.tone(180, .16, { type: 'sine', to: 60, v: .6 }); this.noise(.05, { f: 3000, v: .25 }); }
+  // 加速装置のうなり。速さvに合わせて高くなる。0で止める
+  engine(v) {
+    if (!this.c || !v && !this.en) return; const c = this.c;
+    if (!this.en) { const o = [1, 1.006, .5].map(() => c.createOscillator()), b = c.createBiquadFilter(), g = c.createGain(); g.gain.value = 0; b.type = 'lowpass'; b.Q.value = 4; o.forEach(x => { x.type = 'sawtooth'; x.connect(b); x.start(); }); b.connect(g); g.connect(this.sfx); this.en = { o, b, g }; }
+    const { o, b, g } = this.en, t = c.currentTime; g.gain.setTargetAtTime(v ? .035 + Math.min(v, 150) * .0005 : 0, t, v ? .05 : .03); [1, 1.006, .5].forEach((m, i) => o[i].frequency.setTargetAtTime((70 + v * 4.2) * m, t, .06)); b.frequency.setTargetAtTime(260 + v * 22, t, .06);
+  }
+  // 巨大なドラの音
+  gong() { [62, 93.4, 131, 187, 246, 331].forEach((f, i) => this.tone(f, 3.6 - i * .4, { type: 'sine', to: f * .985, v: .5 / (1 + i * .55), rev: 1 })); this.noise(1.6, { f: 5200, to: 700, q: .7, v: .4, rev: 1 }); }
+  // すぐ横を何かがかすめる音
+  whoosh(k = 0) { this.noise(.22, { f: 900 + k * 500, to: 5200, q: 1.5, v: .5, soft: .05 }); }
   stepUp(k) { [0, 4, 7].forEach((d, i) => this.tone(this.hz(66 + k * 3 + d), .28, { type: 'triangle', v: .22, at: this.c?.currentTime + i * .035, rev: 1 })); this.noise(.3, { f: 1500 + k * 900, to: 7000, v: .16 }); }
   heart() { const t = this.c?.currentTime; [0, .17].forEach(d => this.tone(74, .16, { type: 'sine', to: 38, v: 1, at: t + d })); }
   fly() { this.noise(.6, { f: 400, to: 6000, v: .4, soft: .4 }); }
@@ -441,7 +451,7 @@ class Stage {
     this.agit = .12; this.agitTo = .12; this.push = 0; this.pushTo = 0; this.shake = 0; this.kick = 0; this.party = 0; this.heat = 0; this.mx = this.my = 0; this.t = 0;
     this.gold = new THREE.MeshStandardMaterial({ color: '#ffb52b', metalness: 1, roughness: .22 });
     this.set(); this.drum(); this.crowd(); this.heroBall(); this.signs();
-    this.fx = new Particles(this); this.card = new Card3D(this); this.lamp = new THREE.PointLight("#fff", 0, 9); s.add(this.lamp); this.show = null; this.shows = [new Cage(this), new Coaster(this), new Pachinko(this), new Domino(this), new Bowling(this), new Space(this), new Roulette(this), new Crane(this), new Golf(this), new Boulder(this), new Press(this), new Sea(this), new Rings(this), new Slot(this), new Hammer(this)]; this.shows.forEach(x => x.g.visible = true); r.compile(s, this.cam); this.shows.forEach(x => x.g.visible = false);
+    this.fx = new Particles(this); this.card = new Card3D(this); this.lamp = new THREE.PointLight("#fff", 0, 9); s.add(this.lamp); this.show = null; this.shows = [new Cage(this), new Coaster(this), new Pachinko(this), new Domino(this), new Bowling(this), new Space(this), new Roulette(this), new Crane(this), new Golf(this), new Boulder(this), new Press(this), new Sea(this), new Rings(this), new Slot(this), new Hammer(this), new Sonic(this)]; this.shows.forEach(x => x.g.visible = true); r.compile(s, this.cam); this.shows.forEach(x => x.g.visible = false);
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     const c = this.comp = new EffectComposer(r, rt); c.setPixelRatio(this.pr);
     c.addPass(new RenderPass(s, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .26, .4, 1.35); c.addPass(this.bloom);
@@ -676,7 +686,7 @@ class Show {
     const st = this.st; this.props(); this.k = k; this.shot = ''; this.t = 0; this.ph = 'main'; this.said = false; this.g.position.y = this.oy || 0; this.hist = []; this.done = new Set(); this.sl = this.zm = 0; this.tw = Show.tw ?? (G?.drawn.length > 1 && !Show.last && Math.random() < .2); Show.last = this.tw; this.g.visible = true; this.ball.visible = true; this.ball.scale.setScalar(1); this.ball.quaternion.identity(); this.om.set(0, 0, 0); this.pp.copy(this.ball.position); st.show = this; st.hud.visible = false; st.cam.clearViewOffset(); st.agitTo = 1; st.heads.visible = st.pen.visible = !this.noCrowd;
     document.body.classList.add('rolling'); $('film').hidden = false; $('film').classList.toggle('trial', !!this.mute); st.qm.color.set(TIER[k]).lerp(new THREE.Color('#fff'), .72); S.roll(false); S.tension(false);
   }
-  stop() { const st = this.st; if (st.show !== this) return; st.show = null; this.g.visible = st.cap.visible = st.fin.visible = false; st.agitTo = .12; st.hover(-1); st.heads.visible = st.pen.visible = true; st.lamp.intensity = 0; S.hush(false); st.hud.visible = true; st.sky(0); S.rolling(0); S.roll(false); S.tension(false); document.body.classList.remove('rolling'); $('film').hidden = true; st.fit(); }
+  stop() { const st = this.st; if (st.show !== this) return; st.show = null; this.g.visible = st.cap.visible = st.fin.visible = false; st.agitTo = .12; st.hover(-1); st.heads.visible = st.pen.visible = true; st.lamp.intensity = 0; S.hush(false); S.engine(0); st.hud.visible = true; st.sky(0); S.rolling(0); S.roll(false); S.tension(false); document.body.classList.remove('rolling'); $('film').hidden = true; st.fit(); }
   // 抽選機から飛び出す(before) → 演出(main) → カプセルが割れて番号が出る(finale)。muteは試写で、番号を読み上げない
   async run(k, n, mute = false) { this.no = n; this.mute = mute; this.begin(k); this.setup(n); await this.before(); await this.main(); await this.finale(n); T.speed = 1; this.stop(); }
   async main() { this.ph = 'main'; this.t = 0; this.hist = []; const cx = this.climax?.() ?? 1e9; await T.run(this.dur, u => { const t = u * this.dur, dt = t - this.t; this.t = t; this.step(t, dt, T.speed > 5); this.ev('climax', t > cx, () => this.slowmo()); }); }
@@ -1382,47 +1392,60 @@ class Rings extends Show {
   constructor(st) {
     super(st); const g = this.g, N = this.N = 8, Z = this.Z = 14, C = this.C = new THREE.Vector3(0, 7.2, Z); this.w = .075;
     this.rg = Array.from({ length: N }, (_, i) => {
-      const r = 1.35 + i * .62, hw = .62, len = TAU - hw * 2, c = new THREE.Color().setHSL(i / N * .86, .95, .55), m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .7, roughness: .3 }), o = new THREE.Group(); o.position.copy(C);
-      const t = new THREE.Mesh(new THREE.TorusGeometry(r, this.w, 14, 160, len).rotateZ(hw), m); o.add(t); for (const a of [hw, -hw]) { const e = new THREE.Mesh(new THREE.SphereGeometry(this.w, 16, 12), m); e.position.set(Math.cos(a) * r, Math.sin(a) * r, 0); o.add(e); } g.add(o); return { o, m, r, hw, c, v: (i % 2 ? -1 : 1) * (1.5 - i * .11) };
+      const r = 1.35 + i * .62, c = new THREE.Color(), m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .7, roughness: .3 }), o = new THREE.Group(); o.position.copy(C);
+      const t = new THREE.Mesh(new THREE.BufferGeometry(), m), es = [1, -1].map(() => { const e = new THREE.Mesh(new THREE.SphereGeometry(this.w, 16, 12), m); o.add(e); return e; }); o.add(t); g.add(o); return { o, m, r, c, t, es };
     });
     // 玉が前後へ飛び出さないための透明な板と、それを支える金の枠と脚
     const F = 6.35, gl = new THREE.MeshStandardMaterial({ color: '#fff', transparent: true, opacity: .05, roughness: .05, depthWrite: false }), pl = new THREE.Mesh(new THREE.CircleGeometry(F, 96), gl); pl.position.set(0, C.y, Z + .36); pl.renderOrder = 4; g.add(pl); const fr = new THREE.Mesh(new THREE.TorusGeometry(F, .1, 12, 160), st.gold); fr.position.set(0, C.y, Z + .42); g.add(fr);
     for (const s of [-1, 1]) { const a = new THREE.Vector3(s * F * Math.sin(.5), C.y - F * Math.cos(.5), Z + .42), b = new THREE.Vector3(s * 3.9, 0, Z + 1.1), d = b.clone().sub(a), m = new THREE.Mesh(new THREE.CylinderGeometry(.09, .13, d.length(), 16), st.gold); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); g.add(m); }
     // 輪が砕けた破片
-    this.sn = 40; this.sh = new THREE.InstancedMesh(new THREE.BoxGeometry(.24, .13, .13), new THREE.MeshBasicMaterial(), N * this.sn); this.sh.frustumCulled = false; g.add(this.sh); this.sd = Array.from({ length: N * this.sn }, (_, i) => { const k = this.rg[Math.floor(i / this.sn)], a = k.hw + (i % this.sn + .5) / this.sn * (TAU - k.hw * 2); this.sh.setColorAt(i, k.c.clone().multiplyScalar(1.7)); return { a, r: k.r, v: rnd(.6, 2.2), z: rnd(2.5, 6) * (i % 2 ? 1 : -1), y: rnd(0, 2), w: rnd(-12, 12) }; });
+    this.sn = 40; this.sh = new THREE.InstancedMesh(new THREE.BoxGeometry(.24, .13, .13), new THREE.MeshBasicMaterial(), N * this.sn); this.sh.frustumCulled = false; g.add(this.sh); this.sd = Array.from({ length: N * this.sn }, () => ({}));
   }
   noCrowd = true;
+  // 輪の性格を毎回決め直す。hw:切れ目の半分の角度 v:回る速さと向き A,q,s0:行ったり来たりする揺れ lo,hi:抜けるまでの秒数の範囲
+  roll() {
+    return this.rg.map((_, i) => { const last = i === this.N - 1, sway = Math.random() < .35, x = Math.random(); return { hw: rnd(.5, .8) - i * .012, v: (Math.random() < .5 ? -1 : 1) * (sway ? rnd(0, .5) : rnd(.5, 2.3 - i * .13)), A: sway ? rnd(.7, 1.6) : 0, q: rnd(.8, 1.2), s0: rnd(TAU),
+      ...(last ? { lo: 1.2, hi: 2.6 } : x < .3 ? { lo: 0, hi: .6 } : x < .8 ? { lo: .5, hi: 1.7 } : { lo: 1.5, hi: 3 }) }; });   // 一気に抜ける輪、普通の輪、なかなか抜けられない輪を混ぜる
+  }
+  // t秒後の輪の角度(最初の向きは含まない)
+  spin(k, t) { return k.v * t + k.A * Math.sin(k.q * t + k.s0); }
+  // 選ばれた性格に合わせて、輪の形と色と破片を作り直す
+  shape(K) {
+    const hue = Math.random(), way = Math.random() < .5 ? -1 : 1; this.rg.forEach((o, i) => { Object.assign(o, K[i]); o.c.setHSL((hue + way * i / this.N * .86 + 2) % 1, .95, .55); o.m.color.copy(o.c); o.m.emissive.copy(o.c); o.t.geometry.dispose(); o.t.geometry = new THREE.TorusGeometry(o.r, this.w, 14, 160, TAU - o.hw * 2).rotateZ(o.hw); o.es.forEach((e, j) => { const a = j ? -o.hw : o.hw; e.position.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0); }); });
+    this.sd.forEach((d, i) => { const k = this.rg[Math.floor(i / this.sn)]; this.sh.setColorAt(i, new THREE.Color(k.c).multiplyScalar(1.7)); Object.assign(d, { a: k.hw + (i % this.sn + .5) / this.sn * (TAU - k.hw * 2), r: k.r, v: rnd(.6, 2.2), z: rnd(2.5, 6) * (i % 2 ? 1 : -1), y: rnd(0, 2), w: rnd(-12, 12) }); }); this.sh.instanceColor.needsUpdate = true;
+  }
   // 玉の動きを先に計算する。輪は回り続け、玉は輪の内側か切れ目の端に当たって跳ね返る。切れ目を抜けた輪は、その瞬間に消える
   // 輪を1つずつ解き、ほどよい時間で抜けられる切れ目の向きを選ぶ。玉の動きそのものには手を加えない
   sim() {
-    const h = 1 / 480, R = this.R, W = this.w, out = [], hit = [], brk = [], ph = []; let a = rnd(TAU), S0 = { x: 0, y: 0, vx: Math.cos(a) * 2, vy: 0, n: 0 };
+    const h = 1 / 480, R = this.R, W = this.w, out = [], hit = [], brk = [], ph = [], K = this.roll().map((k, i) => ({ ...k, r: this.rg[i].r })); let S0 = { x: 0, y: 0, vx: rnd(.3, 2.8) * (Math.random() < .5 ? -1 : 1), vy: 0, n: 0 };
     const ring = (s, i, p, max) => {   // i番目の輪の中を、抜けるまで進める。時間切れならnull
-      const k = this.rg[i], o = [], hs = []; let { x, y, vx, vy, n } = s;
+      const k = K[i], o = [], hs = []; let { x, y, vx, vy, n } = s;
       for (const n0 = n; n - n0 < max * 480; n++) {
-        const t = n * h; vy -= 9 * h; x += vx * h; y += vy * h; const d = Math.hypot(x, y); let nx, ny, need = 0; if (n % 4 === 0) o.push([x, y]); if (d > k.r + W) return { s: { x, y, vx, vy, n: n + 1 }, o, hs, t };
+        const t = n * h; vy -= 9 * h; x += vx * h; y += vy * h; const d = Math.hypot(x, y); let nx, ny, need = 0, wx = 0, wy = 0; if (n % 4 === 0) o.push([x, y]); if (d > k.r + W) return { s: { x, y, vx, vy, n: n + 1 }, o, hs, t };
         if (d + R > k.r - W && d < k.r + R) {
-          const th = Math.atan2(y, x) - p - k.v * t, w = Math.abs(((th % TAU) + TAU + Math.PI) % TAU - Math.PI);
+          const sa = p + this.spin(k, t), th = Math.atan2(y, x) - sa, w = Math.abs(((th % TAU) + TAU + Math.PI) % TAU - Math.PI);
           if (w >= k.hw) { if (d > k.r) return null; nx = -x / d; ny = -y / d; need = d + R - k.r + W; }   // 輪の内側に当たった
-          else for (const e of [k.hw, -k.hw]) { const q = p + k.v * t + e, ex = x - Math.cos(q) * k.r, ey = y - Math.sin(q) * k.r, l = Math.hypot(ex, ey); if (l < R + W) { nx = ex / l; ny = ey / l; need = R + W - l; } }   // 切れ目の端に当たった
+          else for (const e of [k.hw, -k.hw]) { const q = sa + e, ex = x - Math.cos(q) * k.r, ey = y - Math.sin(q) * k.r, l = Math.hypot(ex, ey); if (l < R + W) { nx = ex / l; ny = ey / l; need = R + W - l; const u = (k.v + k.A * k.q * Math.cos(k.q * t + k.s0)) * k.r; wx = -Math.sin(q) * u; wy = Math.cos(q) * u; } }   // 動いている切れ目の端に当たった
         }
-        if (need > 0) { const sp = Math.hypot(vx, vy), vn = vx * nx + vy * ny; x += nx * need; y += ny * need; if (vn < 0) { vx -= 2 * vn * nx; vy -= 2 * vn * ny; const m = clamp(sp * 1.01, 6, 9) / (Math.hypot(vx, vy) || 1); vx *= m; vy *= m; if (vn < -.4) hs.push([out.length + o.length, i, (nx * vy - ny * vx) / R]); } }
+        if (need > .06) return null;   // 輪が横から玉をすり抜ける動きになるので、この向きは使わない
+        if (need > 0) { const sp = Math.hypot(vx, vy), vn = (vx - wx) * nx + (vy - wy) * ny; x += nx * need; y += ny * need; if (vn < 0) { vx -= 2 * vn * nx; vy -= 2 * vn * ny; const m = clamp(sp * 1.01, 6, 9) / (Math.hypot(vx, vy) || 1); vx *= m; vy *= m; if (vn < -.4) hs.push([out.length + o.length, i, (nx * vy - ny * vx) / R]); } }
       } return null;
     };
-    for (let i = 0; i < this.N; i++) { let g; for (let k = 0; k < 90; k++) { const p = rnd(TAU), q = ring(S0, i, p, i === this.N - 1 ? 2.3 : 1.75); if (q && q.hs.length > (i ? 0 : 1) && q.s.n - S0.n > (i === this.N - 1 ? 1.2 : .55) * 480) { g = q; ph.push(p); break; } } if (!g) return null; S0 = g.s; out.push(...g.o); hit.push(...g.hs); brk.push(g.t); }
+    for (let i = 0; i < this.N; i++) { let g; for (let k = 0; k < 90; k++) { const p = rnd(TAU), q = ring(S0, i, p, K[i].hi); if (q && (q.hs.length || K[i].hi < 1) && q.s.n - S0.n > K[i].lo * 480) { g = q; ph.push(p); break; } } if (!g) return null; S0 = g.s; out.push(...g.o); hit.push(...g.hs); brk.push(g.t); }
     // 全部抜けた後は、床に落ちて弾み、転がって止まる
-    let { x, y, vx, vy, n } = S0; const fl = R - this.C.y; for (; n < 480 * 20; n++) { vy -= 9 * h; x += vx * h; y += vy * h; if (y < fl) { y = fl; if (vy < -1) { hit.push([out.length, -1, -vx / R]); vy *= -.4; vx *= .7; } else { vy = 0; const f = 2.2 * h; vx = Math.abs(vx) < f ? 0 : vx - Math.sign(vx) * f; if (!vx) { out.push([x, y]); return { out, hit, brk, ph }; } } } if (n % 4 === 0) out.push([x, y]); } return null;
+    let { x, y, vx, vy, n } = S0; const fl = R - this.C.y; for (; n < 480 * 20; n++) { vy -= 9 * h; x += vx * h; y += vy * h; if (y < fl) { y = fl; if (vy < -1) { hit.push([out.length, -1, -vx / R]); vy *= -.4; vx *= .7; } else { vy = 0; const f = 2.2 * h; vx = Math.abs(vx) < f ? 0 : vx - Math.sign(vx) * f; if (!vx) { out.push([x, y]); return { out, hit, brk, ph, K }; } } } if (n % 4 === 0) out.push([x, y]); } return null;
   }
   // 全体の長さがほかの演出と同じくらいで、支えの脚にぶつからない軌道だけを採用する
   setup() {
     let s; for (let i = 0; i < 400; i++) { s = this.sim() ?? s; if (!s) continue; const end = s.out.length / 120; if (end > 10 && end < 13.2 && Math.abs(s.out.at(-1)[0]) < 9 && Math.abs(Math.abs(s.out.at(-1)[0]) - 3.6) > 1.5) break; }
-    this.sm = s; this.dur = s.out.length / 120 + .3; this.hi = 0; this.nk = 0; this.rg.forEach(k => { k.o.visible = true; k.f = 0; }); this.fd = new THREE.Vector3(0, 0, 1);
+    this.sm = s; this.shape(s.K); this.dur = s.out.length / 120 + .3; this.hi = 0; this.nk = 0; this.rg.forEach(k => { k.o.visible = true; k.f = 0; }); this.fd = new THREE.Vector3(0, 0, 1);
   }
   at(t) { const o = this.sm.out, f = clamp(t * 120, 0, o.length - 1), i = Math.floor(f), a = o[i], b = o[Math.min(o.length - 1, i + 1)]; return [lerp(a[0], b[0], f - i), lerp(a[1], b[1], f - i)]; }
   step(t, dt, quiet) {
     const { hit, brk, ph } = this.sm, [x, y] = this.at(t), b = this.ball, G = this.sm.out; b.position.set(x, this.C.y + y, this.Z); const on = t > brk.at(-1) && y < this.R - this.C.y + .01; if (on) this.move(dt, true); else this.whirl(dt); this.pp.copy(b.position);
     for (; this.hi < hit.length && hit[this.hi][0] / 120 <= t; this.hi++) { const [, i, w] = hit[this.hi]; this.om.lerp(new THREE.Vector3(0, 0, w), .5); if (i >= 0) this.rg[i].f = 1; if (!quiet) { if (i >= 0) S.key(this.nk++ % 15); else { S.boom(); this.jolt(.4); } } }
-    this.rg.forEach((k, i) => { const e = t - brk[i]; k.o.visible = e < 0; k.o.rotation.z = ph[i] + k.v * t; k.f *= Math.exp(-dt * 6); const cur = i === 0 || t >= brk[i - 1]; k.m.emissiveIntensity = (cur ? .95 : .4) + k.f * 2.2; this.ev('b' + i, e >= 0, () => { S.impact(Math.min(4, i / 2)); S.stepUp(i); this.jolt(.45 + i * .06); buzz(30); if (i === this.N - 1) { S.fanfare(); S.cheer(2); } }); }); this.ev('ten', t > (brk.at(-2) ?? 0), () => S.tension(true)); this.ev('rel', t > brk.at(-1), () => S.tension(false));
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler(); this.sd.forEach((o, i) => { const k = Math.floor(i / this.sn), e = t - brk[k], z = e < 0 || e > .8 ? 0 : 1 - e / .8, a = o.a + ph[k] + this.rg[k].v * brk[k]; Q.setFromEuler(E.set(o.w * e, o.w * e * .6, a + Math.PI / 2)); this.sh.setMatrixAt(i, M.compose(P.set(Math.cos(a) * (o.r + o.v * e), this.C.y + Math.sin(a) * (o.r + o.v * e) + o.y * e - 4.5 * e * e, this.Z + o.z * e), Q, Sc.setScalar(z))); }); this.sh.instanceMatrix.needsUpdate = true; this.trail(1);
+    this.rg.forEach((k, i) => { const e = t - brk[i]; k.o.visible = e < 0; k.o.rotation.z = ph[i] + this.spin(k, t); k.f *= Math.exp(-dt * 6); const cur = i === 0 || t >= brk[i - 1]; k.m.emissiveIntensity = (cur ? .95 : .4) + k.f * 2.2; this.ev('b' + i, e >= 0, () => { S.impact(Math.min(4, i / 2)); S.stepUp(i); this.jolt(.45 + i * .06); buzz(30); if (i === this.N - 1) { S.fanfare(); S.cheer(2); } }); }); this.ev('ten', t > (brk.at(-2) ?? 0), () => S.tension(true)); this.ev('rel', t > brk.at(-1), () => S.tension(false));
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), E = new THREE.Euler(); this.sd.forEach((o, i) => { const k = Math.floor(i / this.sn), e = t - brk[k], z = e < 0 || e > .8 ? 0 : 1 - e / .8, a = o.a + ph[k] + this.spin(this.rg[k], brk[k]); Q.setFromEuler(E.set(o.w * e, o.w * e * .6, a + Math.PI / 2)); this.sh.setMatrixAt(i, M.compose(P.set(Math.cos(a) * (o.r + o.v * e), this.C.y + Math.sin(a) * (o.r + o.v * e) + o.y * e - 4.5 * e * e, this.Z + o.z * e), Q, Sc.setScalar(z))); }); this.sh.instanceMatrix.needsUpdate = true; this.trail(1);
   }
   // 抽選機の口から、輪の中心へ飛び込む
   ft = 1.5;
@@ -1431,6 +1454,99 @@ class Rings extends Show {
     const V = (x, y, z) => new THREE.Vector3(x, y, z), t = this.t, b = this.ball.position, C = this.C, brk = this.sm.brk, i = brk.findIndex(x => t < x), tall = innerWidth < innerHeight, D = r => (r + 1) / (tall ? .3 : .41);
     if (i < 0) return { shot: 'out', p: V(b.x * .8, Math.max(1.7, b.y * .6 + 1), this.Z + 8.5), l: b.clone(), f: 52, lag: 7 };   // 全部抜けた玉を追う
     const r = this.rg[i].r, d = D(r); return { shot: 'rings', p: V(C.x + Math.sin(t * .45) * d * .3, C.y + Math.sin(t * .3) * d * .08, this.Z + d * .95), l: V(b.x * .25, C.y + (b.y - C.y) * .25, this.Z), f: 50, lag: 3.5, up: V(Math.sin(t * .5) * .06, 1, 0) };   // 輪を抜けるたびに少しずつ引く
+  }
+}
+
+/** 超音速。加速リングで撃ち出された玉が、光の筒の中をどこまでも速くなる。閉まる扉をすり抜け、BINGOのガラスを5枚突き破り、巨大なドラに激突して止まる */
+class Sonic extends Show {
+  far = true; H0 = 5; fallT = 1.2; oy = 1500; noCrowd = true; stay = 1.3;
+  T0 = 1.4;                                        // 発射
+  bt = [1.4, 2, 2.6, 3.3, 4, 4.8, 5.6];            // 加速リングを通る時刻
+  bv = [26, 42, 60, 78, 98, 120, 145];             // そのたびに上がる速さ
+  dr = [4.3, 4.6, 4.9];                         // 扉をすり抜ける時刻
+  gl = [6.95, 7.3, 7.65, 8, 8.35];             // ガラスを割る時刻
+  tg = 8.95;                                       // ドラに当たる時刻
+  constructor(st) {
+    super(st); const g = this.g, V = (x, y, z) => new THREE.Vector3(x, y, z), gold = st.gold;
+    // 速さから、時刻ごとの道のりを先に求める
+    this.sv = [3]; this.vv = [0]; for (let i = 1, v = 0; i <= this.tg * 240; i++) { const t = i / 240; let to = 0; this.bt.forEach((b, k) => { if (t >= b) to = this.bv[k]; }); v += (to - v) * (1 - Math.exp(-7 / 240)); this.sv.push(this.sv[i - 1] + v / 240); this.vv.push(v); }
+    const LL = this.LL = this.sv.at(-1);
+    // 筒の道筋。長さと曲がる角度を並べ、少しずつ向きを変えながら進めて作る。最後はまっすぐ奥(-z)を向く
+    const ds = .5, P = this.P = [], TT = this.TT = [], K = []; let yaw = 0, pit = 0, p = V(0, 0, 0); const go = (len, f) => { for (let x = 0; x < len; x += ds) { const [a, b] = f(x / len); yaw += a * ds; pit += b * ds; const t = V(Math.sin(yaw) * Math.cos(pit), Math.sin(pit), -Math.cos(yaw) * Math.cos(pit)); if (TT.length) K.push(t.clone().sub(TT.at(-1)).divideScalar(ds)); TT.push(t); P.push(p.clone()); p.addScaledVector(t, ds); } }, bend = (len, a, b) => go(len, u => { const w = (1 - Math.cos(u * TAU)) / len; return [a * w, b * w]; });
+    bend(46, 0, 0); bend(36, 0, -.8); bend(26, 0, 0); bend(44, 0, 1); bend(70, 1.5, -.1); bend(80, -2.1, -.1); go(130, u => { const w = .034 * Math.min(1, u * 6, (1 - u) * 6); return [w * Math.cos(u * TAU * 2), w * Math.sin(u * TAU * 2)]; }); bend(50, -yaw, -pit); yaw = pit = 0; bend(LL - P.length * ds + 12, 0, 0); K.push(V(0, 0, 0));
+    // 曲がる向きに床を傾ける。前後をならして、なめらかに傾くようにする
+    const lean = K.map(k => V(k.x, Math.max(0, k.y), k.z));   // 下り始めは傾けない(上下がひっくり返るのを防ぐ)
+    this.U = P.map((_, i) => { const u = V(0, 1, 0); for (let j = -24; j <= 24; j++) u.addScaledVector(lean[clamp(i + j, 0, K.length - 1)], .36 * (1 + Math.cos(j / 25 * Math.PI))); const t = TT[i]; return u.addScaledVector(t, -u.dot(t)).normalize(); });
+    // 筒の輪と、縦に走る光の線、壁を流れる光のかけら
+    const end = this.end = LL - 30, M = new THREE.Matrix4(), q = new THREE.Quaternion(), S1 = V(1, 1, 1), at = (s, a, rr) => { const f = this.fr(s); return f.p.addScaledVector(f.u, Math.sin(a) * rr).addScaledVector(f.b, Math.cos(a) * rr); }, neon = o => new THREE.MeshBasicMaterial({ transparent: true, ...o }), qk = this.qk = { value: 0 }, soft = (a, b, k = 1) => { const m = neon({ blending: THREE.AdditiveBlending, depthWrite: false }); m.onBeforeCompile = h => { h.uniforms.qk = qk; h.vertexShader = 'varying float vz;\n' + h.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvz=-mvPosition.z;'); h.fragmentShader = 'uniform float qk;varying float vz;\n' + h.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\ngl_FragColor.a*=mix(1.,${k.toFixed(2)}*smoothstep(${a.toFixed(1)},${b.toFixed(1)},vz),qk);`); }; m.customProgramCacheKey = () => 'soft' + [a, b, k]; return m; };
+    const N = this.rn = Math.floor(end / 5); this.ri = new THREE.InstancedMesh(new THREE.TorusGeometry(2.1, .05, 6, 6), soft(4, 14, .8), N); this.rcol = Array.from({ length: N }, (_, i) => { const f = this.fr(i * 5 + 2); this.ri.setMatrixAt(i, M.compose(f.p, this.face(f), S1)); const c = new THREE.Color().setHSL((.98 + i / N * 1.1) % 1, .95, .5); this.ri.setColorAt(i, c); return c; }); this.ri.frustumCulled = false; g.add(this.ri);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, cv = new THREE.Curve(); cv.arcLengthDivisions = 1200; cv.getPoint = (u, o = V(0, 0, 0)) => o.copy(at(u * end, a, 2.1)); const m = new THREE.Mesh(new THREE.TubeGeometry(cv, 800, .025, 4), neon({ color: ['#ff3358', '#ffc72e', '#35c8ff'][k % 3] })); m.frustumCulled = false; g.add(m); }
+    const D = 2600; this.ds = new THREE.InstancedMesh(new THREE.BoxGeometry(.05, .05, 1), soft(1, 5, 1), D); for (let i = 0; i < D; i++) { const s = 14 + (end - 14) * (i + Math.random()) / D, f = this.fr(s); this.ds.setMatrixAt(i, M.compose(at(s, rnd(TAU), rnd(1.75, 2.05)), this.face(f), V(1, 1, rnd(1, 2.6) + s / end * 2))); this.ds.setColorAt(i, new THREE.Color(['#fff', '#ffd76a', '#ff6a86', '#7fdcff'][i % 4]).multiplyScalar(1.4)); } this.ds.frustumCulled = false; g.add(this.ds);
+    // 筒の外を流れる夜の街。筒に触れない場所だけに建てる
+    const win = canvasTex(64, 128, (c, w, h) => { c.fillStyle = '#0b0620'; c.fillRect(0, 0, w, h); for (let y = 4; y < h; y += 8) for (let x = 4; x < w; x += 10) if (Math.random() < .55) { c.fillStyle = ['#ffcf6b', '#ff8a5c', '#7ad7ff', '#fff2d0'][fairInt(4)]; c.globalAlpha = rnd(.35, 1); c.fillRect(x, y, 6, 4); } }), tw = []; for (let i = 0; i < 1500 && tw.length < 260; i++) { const f = this.fr(rnd(20, LL)), side = Math.random() < .5 ? -1 : 1, w = rnd(4, 9), x = f.p.x + side * f.b.x * rnd(12, 60) + rnd(-6, 6), z = f.p.z + side * f.b.z * rnd(12, 60) + rnd(-6, 6), top = f.p.y + rnd(-14, 26); let ok = 1; for (let j = 0; j < P.length; j += 4) if (Math.hypot(P[j].x - x, P[j].z - z) < w * .75 + 5 && P[j].y < top + 5) { ok = 0; break; } if (ok) tw.push([x, top, z, w]); }
+    this.tw2 = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), neon({ map: win }), tw.length); tw.forEach(([x, y, z, w], i) => { const h = 90; this.tw2.setMatrixAt(i, M.compose(V(x, y - h / 2, z), q.identity(), V(w, h, w))); this.tw2.setColorAt(i, new THREE.Color().setHSL(rnd(), .35, rnd(.55, .9))); }); this.tw2.frustumCulled = false; g.add(this.tw2);
+    // 発射台。玉を載せる台と、加速リング
+    const red = new THREE.MeshStandardMaterial({ color: '#d11228', roughness: .3 }), F0 = this.fr(3).p; for (const x of [-.16, .16]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.08, .1, 1.3), gold); m.position.set(F0.x + x, F0.y - .31, F0.z); g.add(m); } const bs = new THREE.Mesh(new THREE.BoxGeometry(.9, .3, 1.6), red); bs.position.set(F0.x, F0.y - .52, F0.z); g.add(bs);
+    this.bo = this.bt.map((t, i) => { const o = new THREE.Group(), f = this.fr(this.S(t) + (i ? 0 : 1.2)), m = soft(5, 16); m.color.set('#ffc72e'); o.position.copy(f.p); o.quaternion.copy(this.face(f)); for (const z of [-.3, 0, .3]) { const c = new THREE.Mesh(new THREE.TorusGeometry(1.5 + (z ? 0 : .12), .07, 10, 48), m); c.position.z = z; o.add(c); } g.add(o); return { o, m, f: 0 }; });
+    // 閉まる扉。黄色と黒の縞の半円2枚
+    const stripe = canvasTex(256, 256, (c, w) => { c.fillStyle = '#ffc72e'; c.fillRect(0, 0, w, w); c.fillStyle = '#160408'; for (let i = -8; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, w); c.lineTo(i * 64 + 32, w); c.lineTo(i * 64 + 32 + w, 0); c.lineTo(i * 64 + w, 0); c.fill(); } }); stripe.wrapS = stripe.wrapT = THREE.RepeatWrapping; stripe.repeat.set(.4, .4); const hs = new THREE.Shape(); hs.absarc(0, 0, 2.04, 0, Math.PI); const hg = new THREE.ExtrudeGeometry(hs, { depth: .3, bevelEnabled: false, curveSegments: 36 }), hm = new THREE.MeshStandardMaterial({ map: stripe, roughness: .4 });
+    this.dg = this.dr.map((t, i) => { const o = new THREE.Group(), f = this.fr(this.S(t)); o.position.copy(f.p); o.quaternion.copy(this.face(f)); const e = new THREE.Group(); e.rotation.z = i * Math.PI / 3; o.add(e); const h = [0, 1].map(k => { const m = new THREE.Mesh(hg, hm); m.rotation.z = k * Math.PI; e.add(m); return m; }); g.add(o); return h; });
+    // BINGOのガラスと、その破片
+    this.gp = this.gl.map((t, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(2.04, 48), new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, map: canvasTex(512, 512, (c, w) => { c.globalAlpha = .42; c.fillStyle = COL[i]; c.fillRect(0, 0, w, w); c.globalAlpha = 1; c.lineWidth = 16; c.strokeStyle = '#fff'; c.beginPath(); c.arc(w / 2, w / 2, w / 2 - 10, 0, TAU); c.stroke(); text(c, L[i], w / 2, w / 2, 330, '#fff'); }) })); m.position.copy(this.fr(this.S(t)).p); g.add(m); return m; });
+    this.gn = 60; this.gs = new THREE.InstancedMesh(new THREE.CircleGeometry(.26, 3), neon({ side: THREE.DoubleSide, opacity: .85 }), 5 * this.gn); this.gs.frustumCulled = false; g.add(this.gs); this.gd = Array.from({ length: 5 * this.gn }, (_, i) => { const a = rnd(TAU), x = Math.sqrt(Math.random()) * 2; this.gs.setColorAt(i, new THREE.Color(i % 3 ? COL[Math.floor(i / this.gn)] : '#fff').multiplyScalar(1.5)); return { x: Math.cos(a) * x, y: Math.sin(a) * x, a, v: rnd(2, 9) / (.5 + x), z: rnd(8, 75) * (1.15 - x * .4), w: rnd(-16, 16), k: rnd(.5, 1.5) }; });
+    // 終点。巨大なドラと舞台
+    const E = this.E = this.fr(LL).p, fl = this.fy0 = E.y - 3.7; const dk = new THREE.Mesh(new THREE.BoxGeometry(18, .4, 38), new THREE.MeshStandardMaterial({ color: '#4a0713', roughness: .35 })); dk.position.set(E.x, fl - .2, E.z + 11); g.add(dk); for (const x of [-9, 9]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.2, .5, 38), gold); b.position.set(E.x + x, fl - .15, E.z + 11); g.add(b); }
+    this.go = new THREE.Group(); this.go.position.set(E.x, E.y + 4, E.z - this.R - .14); g.add(this.go); const gm = new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.3, .24, 96).rotateX(Math.PI / 2), gold), ft = new THREE.Mesh(new THREE.CircleGeometry(3.1, 96), new THREE.MeshStandardMaterial({ metalness: .75, roughness: .32, map: canvasTex(1024, 1024, (c, w) => { const k = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); k.addColorStop(0, '#ffe08a'); k.addColorStop(.55, '#e9a52a'); k.addColorStop(1, '#a8641a'); c.fillStyle = k; c.fillRect(0, 0, w, w); c.strokeStyle = '#8a4b10'; c.lineWidth = 6; for (const x of [.3, .38, .46]) { c.beginPath(); c.arc(w / 2, w / 2, w * x, 0, TAU); c.stroke(); } text(c, 'ド', w / 2, w / 2, 440, '#c90f22'); }) })); gm.position.y = -4; ft.position.set(0, -4, .125); this.go.add(gm, ft); for (const x of [-1.6, 1.6]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.3, 8), gold); w.position.set(x, -.62, 0); this.go.add(w); }
+    for (const x of [-4.1, 4.1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, 8, 20), red); m.position.set(E.x + x, fl + 4, E.z - .45); g.add(m); } const bm = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, 9.4, 20).rotateZ(Math.PI / 2), red); bm.position.set(E.x, E.y + 4.1, E.z - .45); g.add(bm);
+    // ドラの衝撃波と、玉の後ろに伸びる光の尾
+    this.sw = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(.92, 1, 96), new THREE.MeshBasicMaterial({ color: '#ffe3a0', transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); m.position.set(E.x, E.y, E.z + .1); g.add(m); return m; });
+    this.fl = new THREE.Mesh(new THREE.ConeGeometry(.3, 1, 24, 1, true).translate(0, .5, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffb84a', transparent: true, opacity: .4, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); g.add(this.fl);
+  }
+  // 時刻tの道のりと速さ
+  look(a, t) { const x = clamp(t * 240, 0, a.length - 1), i = Math.floor(x); return lerp(a[i], a[Math.min(i + 1, a.length - 1)], x - i); }
+  S(t) { return this.look(this.sv, t); }
+  // 道のりsでの位置p、進む向きt、上の向きu、右の向きb
+  fr(s) { const x = clamp(s / .5, 0, this.P.length - 1.001), i = Math.floor(x), k = x - i, t = this.TT[i].clone().lerp(this.TT[i + 1] ?? this.TT[i], k).normalize(), U = this.U ?? [], u = (U[i] ?? new THREE.Vector3(0, 1, 0)).clone().lerp(U[i + 1] ?? U[i] ?? new THREE.Vector3(0, 1, 0), k).normalize(); return { p: this.P[i].clone().lerp(this.P[i + 1] ?? this.P[i], k), t, u, b: t.clone().cross(u).normalize() }; }
+  face(f) { return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f.b, f.u, f.t.clone().negate())); }
+  setup() { this.dur = this.tg + 2.1; this.fd = new THREE.Vector3(0, 0, 1); this.bo.forEach(b => b.f = 0); }
+  // ドラに当たった後。はね返って舞台に落ち、弾んでから転がって止まる
+  after(w) { const g = 20, h0 = 3.4, t1 = .7215; let y, z; if (w < t1) { y = h0 + 2.5 * w - g / 2 * w * w; z = 5 * w; } else { let u = w - t1; z = 5 * t1 + 5 * Math.min(u, 1.3) - 5 * Math.min(u, 1.3) ** 2 / 2.6; y = 0; for (const v of [3.8, 1.2]) { const T1 = 2 * v / g; if (u < T1) { y = v * u - g / 2 * u * u; break; } u -= T1; } } return { y: Math.max(0, y), z }; }
+  step(t, dt, quiet) {
+    const st = this.st, b = this.ball, E = this.E, s = this.S(t), v = t < this.tg ? this.look(this.vv, t) : 0, f = this.fr(s), hit = t - this.tg; st.sky(1, '#0b0420'); st.s.fog.near = 12; st.s.fog.far = 112;
+    if (hit < 0) { b.position.copy(f.p); if (t < this.T0) b.position.y += ease.io(clamp((t - .35) / .5)) * .14; else b.position.addScaledVector(f.u, .14 * Math.exp(-(t - this.T0) * 6)); this.om.copy(f.t).multiplyScalar(18 * ease.io(clamp((t - .35) / 1.6))); if (this.ph === 'main') this.whirl(dt); this.pp.copy(b.position); }   // 磁石で浮いたまま、弾丸のように回りながら進む
+    else { const a = this.after(hit); b.position.set(E.x, this.fy0 + this.R + a.y, E.z + a.z); if (this.ph === 'main') { this.ev('spin', true, () => { }); if (!this.bk) { this.bk = 1; this.om.set(5, 1, 0); } this.move(dt, a.y < .01); } }
+    if (hit < 0) this.bk = 0; if (quiet && this.ph === 'main') S.engine(0); if (!quiet && this.ph === 'main') { S.engine(hit < 0 ? Math.max(v, 22 * clamp(t / this.T0)) : 0); S.rolling(hit < 0 && v > 5 ? 2 + v / 16 : 0); if (!opt.calm) st.kick = Math.max(st.kick, v / 145 * .3); }
+    // 玉が通る所の輪が強く光る。発射前は、手前から順に光が走る
+    // 速いときは、目の前を通り過ぎる輪や光の線を透明にする(softの働き)。次々に光ると、画面全体が激しく点滅してしまうため
+    const c = new THREE.Color(), q = this.qk.value = hit < 0 ? clamp((v - 12) / 30) : 0; for (let i = 0; i < this.rn; i++) { const d = i * 5 + 2 - s, w = t < this.T0 ? Math.max(0, Math.sin(i * .7 - t * (5 + t * 9))) * 1.6 * clamp(t) : Math.exp(-Math.abs(d) * (d > 0 ? .06 : .16)) * 3 * (1 - q); this.ri.setColorAt(i, c.copy(this.rcol[i]).multiplyScalar(.75 + w)); } this.ri.instanceColor.needsUpdate = true;
+    this.fl.visible = hit < 0 && v > 8; if (this.fl.visible) { this.fl.position.copy(b.position); this.fl.quaternion.copy(this.face(f)); this.fl.scale.set(1, 1, Math.min(v * .055, this.shot === 'glass' ? 8 : 1.6)); this.fl.material.color.setHSL(.09 - clamp(v / 145) * .09 + (v > 110 ? .55 : 0), 1, .6); }
+    // 加速リング。発射前は鼓動のように光り、通った瞬間に大きく広がる
+    [.35, .7, 1.05].forEach((x, i) => this.ev('c' + i, t > x, () => { S.stepUp(i); S.heart(); this.bo[0].f = .5; })); this.ev('ch', t > .05, () => S.tension(true));
+    this.bt.forEach((x, i) => this.ev('b' + i, t >= x, () => { this.bo[i].f = 1; S.stepUp(i + 1); S.whoosh(i); this.jolt(.35 + i * .09); buzz(25); if (!i) { S.tension(false); S.impact(3); S.fly(); S.cheer(1.5); } if (i === 6) { S.impact(3); S.cheer(1.6); } })); this.bo.forEach(o => { o.f *= Math.exp(-dt * 5); o.m.color.set('#ffc72e').multiplyScalar(1 + o.f * 3); o.o.scale.setScalar(1 + o.f * .32); });
+    // 扉。玉が抜けた直後に閉まりきる
+    this.dr.forEach((x, i) => { const u = x - t, w = u > 0 ? Math.min(2.1, .46 + u * 5) : Math.max(0, .46 + u * 9); this.dg[i].forEach((m, k) => m.position.y = (k ? -1 : 1) * w); this.ev('d' + i, u < -.05, () => { S.press(); S.whoosh(i + 2); this.jolt(.5); buzz(20); }); });
+    // ガラス。割れた破片は、玉に押されて前へ飛び散る
+    this.gl.forEach((x, i) => { this.gp[i].visible = t < x; this.ev('g' + i, t >= x, () => { S.key(i * 2 + 6); S.noise(.5, { f: 7000, to: 3000, q: 2, v: .5, rev: 1 }); S.impact(i > 3 ? 4 : 0); this.jolt(.5 + i * .1); buzz(25); }); }); this.ev('slow', t > this.gl[4] - .012, () => this.slowmo(.06, .85));
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), X = new THREE.Euler(), P = new THREE.Vector3(), Z = new THREE.Vector3(); this.gd.forEach((d, i) => { const k = Math.floor(i / this.gn), e = t - this.gl[k], z = e < 0 || e > 1 ? 0 : d.k * (1 - e), o = this.gp[k].position; if (e >= 0 && e <= 1) P.set(o.x + d.x + Math.cos(d.a) * d.v * e, o.y + d.y + Math.sin(d.a) * d.v * e - 6 * e * e, o.z - d.z * (1 - Math.exp(-e * 2.5)) / 2.5); this.gs.setMatrixAt(i, M.compose(P, Q.setFromEuler(X.set(d.w * e, d.w * e * .7, d.a)), Z.setScalar(z))); }); this.gs.instanceMatrix.needsUpdate = true;
+    // ドラ。激突で大きく揺れ、衝撃波が広がる
+    this.go.rotation.x = hit > 0 ? .24 * Math.sin(hit * 4.6) * Math.exp(-hit * 1.1) : 0; this.go.position.x = E.x + (hit > 0 ? Math.sin(hit * 90) * .05 * Math.exp(-hit * 4) : 0); this.sw.forEach((m, i) => { const e = (hit - i * .09) / .8; m.visible = e > 0 && e < 1; m.scale.setScalar(.6 + ease.out(clamp(e)) * 15); m.material.opacity = (1 - clamp(e)) ** 2 * (opt.calm ? .25 : .6); });
+    this.ev('gong', hit >= 0, () => { S.gong(); S.impact(4); S.boom(); S.cheer(2.2); this.jolt(1.6); buzz([80, 40, 160]); this.slowmo(.12, .75); if (!opt.calm) deco(.4, k => $('flash').style.opacity = (1 - k) * .4); }); this.ev('l1', hit > .72, () => { S.impact(0); this.jolt(.25); }); this.ev('l2', hit > 1.1, () => S.tick()); this.trail(0);
+  }
+  fallView() { const b = this.ball.position; return { shot: 'load', p: new THREE.Vector3(1.35, .75, -6.6), l: new THREE.Vector3(b.x, Math.min(b.y, 1.2), b.z), f: 60, lag: 14 }; }
+  view() {
+    const t = this.t, V = (x, y, z) => new THREE.Vector3(x, y, z), b = this.ball.position, s = this.S(t), v = this.look(this.vv, t), f = this.fr(s), E = this.E, lag = 1e9, n = innerWidth < innerHeight ? 1.35 : 1, tl = this.gl[4];
+    const chase = (d, h, fov) => { const k = this.fr(s - d), a = this.fr(s + 7); return { p: k.p.addScaledVector(k.u, h), l: a.p.addScaledVector(a.u, h * .3), f: fov, lag, up: k.u }; };
+    if (t < this.T0) { const u = ease.io(t / this.T0); return { shot: 'load', p: V(1.35 - u * .7, .75 - u * .95, -6.6 + u * 1.2), l: b.clone(), f: 60 - u * 8, lag: 14, up: V(u * .18, 1, 0) }; }   // 力をためる玉へ寄る
+    if (t < 1.86) return { shot: 'blast', p: V(1.05, -.7, -13.4), l: b.clone(), f: 78, lag };   // すぐ横を撃ち抜いていく
+    if (t < 3.3) return { shot: 'chase', ...chase(3.3, .62, 66 + v * .4) };   // 背後から追い、急降下へ飛び込む
+    if (t < 4.12) { const o = this.fr(s + 5); return { shot: 'city', p: o.p.addScaledVector(o.b, 8.5 * n).add(V(0, 3.4, 0)), l: b.clone().addScaledVector(f.t, 1.5), f: 66, lag, up: V(.12, 1, 0) }; }   // 夜の街を走る筒を外から並走
+    if (t < 5.06) { const o = this.fr(s + 4.6); return { shot: 'doors', p: o.p.addScaledVector(o.u, .3), l: b.clone().addScaledVector(f.t, -3), f: 74, lag, up: o.u }; }   // 前から振り返り、すぐ後ろで閉まる扉を見せる
+    if (t < 6.2) return { shot: 'nose', ...chase(1.7, .5, 104) };   // 玉のすぐ後ろで、ねじれる筒を突き進む
+    if (t < tl - .012) return { shot: 'chase2', ...chase(3.2, .5, 100) };   // ガラスを次々に突き破る
+    if (t < tl + .045) { const o = this.gp[4].position; return { shot: 'glass', p: V(o.x + 1.5, o.y + .45, o.z - 3.6), l: V(o.x, o.y, o.z + clamp((b.z - o.z), -2.4, 1.2)), f: 74, lag: 20 }; }   // 最後の1枚を貫く瞬間
+    if (t < this.tg - .2) return { shot: 'chase3', ...chase(3.4, .5, 104) };   // ドラへ一直線
+    if (t < this.tg + .5) return { shot: 'gong', p: V(E.x + 5.6, E.y - .9, E.z + 8.4 * n), l: V(E.x, E.y - .3, E.z), f: 62, lag, up: V(-.08, 1, 0) };   // 激突
+    return { shot: 'drop', p: V(E.x + 2.4, this.fy0 + 1.7, E.z + 11.5), l: V(b.x, lerp(b.y, this.fy0 + 1, .35), b.z), f: 54, lag: 8 };   // 舞台に落ちて転がる玉
   }
 }
 
@@ -1706,10 +1822,11 @@ function menu() {
 const closeAll = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
 const pack = () => ({ mode: G.mode, code: G.code, rv: G.rivals?.map(r => r.code), drawn: G.drawn, score: G.score, combo: G.combo, first: G.first, more: G.more, winners: G.winners });
 const opened = () => new Set(G.drawn);
-const SHOWS = ['本物のビンゴマシン', 'コースター', 'パチンコ盤', 'ドミノ倒し', 'ボウリング', '宇宙旅行', 'ルーレット', 'クレーンゲーム', 'ゴルフ', '大玉から逃走', 'プレス工場', '深海', 'リング脱出', 'スロット', 'ハンマー'];
+const SHOWS = ['本物のビンゴマシン', 'コースター', 'パチンコ盤', 'ドミノ倒し', 'ボウリング', '宇宙旅行', 'ルーレット', 'クレーンゲーム', 'ゴルフ', '大玉から逃走', 'プレス工場', '深海', 'リング脱出', 'スロット', 'ハンマー', '超音速'];
 // 最初の1球は本物のビンゴマシン。長い演出は全種類を一巡するまで同じものを出さず、2回ごとに短い演出を1回はさんで緩急をつける
 let bag = [], quick = 0; const nextShow = first => {
-  if (!bag.length) { const a = Array.from({ length: 13 }, (_, i) => i).filter(i => i || !first).sort(() => Math.random() - .5); bag = a.flatMap((x, i) => i % 2 ? [x, 13 + quick++ % 2] : [x]).reverse(); }
+  if (!bag.length) { const a = [...Array(13).keys(), 15].filter(i => i || !first).sort(() => Math.random() - .5); if (first) { a.splice(a.indexOf(15), 1); a.splice(1, 0, 15); }   // 「超音速」は、1ゲームに1回は早めに出す
+     bag = a.flatMap((x, i) => i % 2 ? [x, 13 + quick++ % 2] : [x]).reverse(); }
   return stage.shows[first ? 0 : bag.pop()];
 };
 function open(mode, d = {}) {
