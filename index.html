@@ -107,6 +107,9 @@ text-align:center;font:400 clamp(40px,10vw,150px)/1.25 var(--disp);white-space:n
 #skip{position:absolute;right:16px;bottom:12px;pointer-events:auto;background:var(--cream);color:var(--ink);z-index:1}
 .trial::before{content:'試写';position:absolute;left:16px;bottom:12px;background:var(--wine);border-radius:12px;padding:6px 14px;font-weight:800}
 .rolling #app{visibility:hidden}
+/* 長押し中の倍速表示。指が少し動いても、画面のスクロール扱いで途切れないようにする */
+.rolling{touch-action:none}
+#fast{position:absolute;left:50%;top:calc(-4vh);transform:translate(-50%,-50%);background:var(--gold);color:var(--ink);font:400 16px/1 var(--disp);padding:7px 14px;border-radius:99px;white-space:nowrap}
 
 /* メニュー画面。読み込みが終わるまでは題字と案内だけを出す */
 #menu{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto;padding:clamp(16px,4vh,44px) max(16px,5vw);overflow:auto;gap:16px}
@@ -188,7 +191,7 @@ dialog h4{font:800 16px/1.3 var(--body);margin:12px 0 4px}
   </section>
 </main>
 
-<section id="film" hidden aria-label="カメラ演出"><button class="sub" id="skip">とばす</button></section>
+<section id="film" hidden aria-label="カメラ演出"><div id="fast" hidden>2倍速</div><button class="sub" id="skip">とばす</button></section>
 <div id="pops" aria-hidden="true"></div>
 <div id="cut" aria-hidden="true"><span></span></div>
 <div id="flash"></div>
@@ -217,7 +220,7 @@ dialog h4{font:800 16px/1.3 var(--body);margin:12px 0 4px}
 </dialog>
 <dialog id="dAsk"><h3 id="askT"></h3><p id="askP"></p><div class="row"><button data-close>やめる</button><button class="main" id="askOk"></button></div></dialog>
 <dialog id="dHelp"><h3>説明</h3>
-  <p>「まわす」を押すだけ。PCではスペースキーで回せます。演出中にもう一度押すと早送りします。</p>
+  <p>「まわす」を押すだけ。PCではスペースキーで回せます。演出中にもう一度押すと早送りします。演出中に画面かスペースキーを長押しすると、押している間だけ2倍速になり、押し続けると3倍速、4倍速と上がります。</p>
   <p><strong>紙のビンゴ</strong>は、手元の紙カードで遊ぶための抽選機です。1から75の番号を引き、出た番号を一覧に残します。進行役は「まわす」を押すだけです。リーチやビンゴの入力はいりません。球数が進むほど音楽と光が激しくなり、10球ごとに花火が上がります。誰かがそろったときに祝いたければ、設定の「ビンゴのお祝いを流す」を使えます。</p>
   <p><strong>バーチャル対戦</strong>は、紙を使わない別のゲームです。画面のカードが自動で開き、CPU3人と先着を競います。</p>
   <p>抽選機から飛び出した「?」のカプセルが、無駄に壮大なカメラ演出を経て割れ、中から番号の玉が出ます。最初の1球は必ず本物のビンゴマシンです。その後は「よく出る」なら70%の割合で演出が入り、長い演出は全種類を一巡するまで同じものは出ません。長い演出2回ごとに、短い演出(スロット、ハンマー、居合斬り、大回転ホイール)が1回入ります。12球目から18球目のどこかで1回と、その後のおよそ15球ごとに、残っている玉が全部で競う「全球サバイバル」(約30秒)が入ります。番号は、列、十の位、一の位の順に明かします(1から9は、列の次に番号)。どの番号が出る確率も同じです。</p>
@@ -3172,6 +3175,19 @@ $('cAuto').onchange = () => { G.auto = $('cAuto').checked; if (G.auto) { S.start
 $('bUndo').onclick = () => { if (G.busy) return; $('dSet').close(); const n = G.drawn.at(-1); ask('1球もどす', `最後に出た${n}番を取り消して、抽選機に戻します。${G.winners.some(w => w >= G.drawn.length) ? 'この玉で達成したビンゴの人数も取り消します。' : ''}`, 'もどす', () => { G.drawn.pop(); G.winners = G.winners.filter(w => w <= G.drawn.length); G.combo = 0; G.j = G.card.judge(opened()); G.auto = false; stage.syncBalls(G.drawn); render(); save(); }); };
 $('bWin').onclick = () => { if (G.busy) return; $('dSet').close(); S.start(); G.winners.push(G.drawn.length); save(); S.say('ビンゴ!おめでとうございます'); party(); };
 $('skip').onclick = () => { T.speed = 80; };
+// 演出中の長押し。押している間だけ2倍速にし、押し続けるとSTEPミリ秒ごとに3倍速、4倍速へ上げる。演出が始まる前から押し続けていてもよいが、段階は演出の中で数える
+// at:押し始めた時刻(0は押していない) tap:短く押して離したら演出をとばすか used:今の押し方で倍速になったか from:倍速になった時刻(0は等速)
+const HOLD = 250, STEP = 1200, hold = { at: 0, tap: false, used: false, from: 0 };
+const press = tap => { hold.at = performance.now(); hold.tap = tap; hold.used = false; }, release = () => { hold.at = 0; };
+// 今の再生の速さ。とばしている最中は変えない
+const boost = now => { const on = !!stage.show && hold.at > 0 && now - hold.at >= HOLD && T.speed <= 5; $('fast').hidden = !on; if (!on) { hold.from = 0; return 1; } hold.used = true; hold.from ||= now; const x = Math.min(4, 2 + Math.floor((now - hold.from) / STEP)), s = x + '倍速'; if ($('fast').textContent !== s) $('fast').textContent = s; return x; };
+addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0 && !e.target.closest?.('#skip,dialog')) press(false); else if (e.isPrimary) hold.used = false; }, true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.isPrimary) release(); }, true);
+addEventListener('blur', release);
+// 長押しで出るメニューを防ぐ
+addEventListener('contextmenu', e => { if (hold.at) e.preventDefault(); });
+// 「まわす」から倍速の長押しを続けて離したとき、次の抽選が始まるのを防ぐ
+addEventListener('click', e => { if (hold.used && e.detail) { hold.used = false; e.stopPropagation(); e.preventDefault(); } }, true);
 $('bHelp').onclick = () => { $('dSet').close(); $('dHelp').showModal(); };
 $('bAgain').onclick = () => { $('dRes').close(); open('solo'); }; $('bMore').onclick = () => { G.more = 1; save(); $('dRes').close(); };
 $('bMenu').onclick = () => { S.click(); menu(); }; $('bSet').onclick = () => { $('cAuto').checked = G.auto; $('bUndo').hidden = G.mode !== 'host'; controls(); $('dSet').showModal(); };
@@ -3194,10 +3210,10 @@ addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code !== 'Space') { if (G && e.key === 'f' && !e.repeat) $('bFull').click(); return; }
   if (!G) { const b = $('actHost').querySelector('button'); if (!b || $('games').hidden || document.activeElement?.closest('button')) return; e.preventDefault(); if (!e.repeat) b.click(); return; }
-  e.preventDefault(); if (e.repeat) return; $('go').classList.add('down'); S.start(); draw();
+  e.preventDefault(); if (e.repeat) return; $('go').classList.add('down'); S.start(); press(!!stage.show); if (!hold.tap) draw();   // 演出中は、離すまで「とばす」か「倍速」かを決めない
 });
 // ボタンが選ばれているとSpaceを離したときにもクリックになるため、二重に動くのを防ぐ
-addEventListener('keyup', e => { if (e.code !== 'Space') return; $('go').classList.remove('down'); if (G && !document.querySelector('dialog[open]')) e.preventDefault(); });
+addEventListener('keyup', e => { if (e.code !== 'Space') return; $('go').classList.remove('down'); const skip = hold.at && hold.tap && !hold.used && stage.show; release(); if (skip) draw(); if (G && !document.querySelector('dialog[open]')) e.preventDefault(); });
 // 別のページの枠内に表示されていても、マウスが乗ればキー入力を受け取れるようにする
 addEventListener('load', () => window.focus()); document.addEventListener('mouseenter', () => { if (!document.hasFocus()) window.focus(); });
 
@@ -3205,8 +3221,8 @@ addEventListener('load', () => window.focus()); document.addEventListener('mouse
 stage = new Stage();
 let last = performance.now(), slow = 0, cnt = 0;
 stage.r.setAnimationLoop(now => {
-  const raw = (now - last) / 1000; last = now; const dt = clamp(raw, .001, .1);
-  T.update(dt); A.update(dt); stage.frame(dt);
+  const raw = (now - last) / 1000; last = now; const dt = clamp(raw, .001, .1) * boost(now);
+  T.update(dt); A.update(dt); stage.frame(Math.min(dt, .1));   // 見た目の計算は、倍速で1コマの時間が長くなりすぎると乱れるので上限を付ける
   if (raw < .5) { cnt++; slow += raw; if (cnt === 90) { if (slow / cnt > .026) stage.lower(); cnt = 0; slow = 0; } }
 });
 // ページが更新されたときに遊んでいた状態へ戻す
