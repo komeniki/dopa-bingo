@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ドパビンゴ</title>
-<meta name="description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、21種類のカメラ演出で番号が出ます。">
-<meta property="og:title" content="ドパビンゴ"><meta property="og:description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、21種類のカメラ演出で番号が出ます。"><meta property="og:type" content="website">
+<meta name="description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、22種類のカメラ演出で番号が出ます。">
+<meta property="og:title" content="ドパビンゴ"><meta property="og:description" content="紙のビンゴカードで遊ぶための3D抽選機。ボタンかスペースキーで番号を引くと、22種類のカメラ演出で番号が出ます。"><meta property="og:type" content="website">
 <meta name="theme-color" content="#4a0410">
 <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest">
@@ -221,7 +221,7 @@ dialog h4{font:800 16px/1.3 var(--body);margin:12px 0 4px}
   <p><strong>紙のビンゴ</strong>は、手元の紙カードで遊ぶための抽選機です。1から75の番号を引き、出た番号を一覧に残します。進行役は「まわす」を押すだけです。リーチやビンゴの入力はいりません。球数が進むほど音楽と光が激しくなり、10球ごとに花火が上がります。誰かがそろったときに祝いたければ、設定の「ビンゴのお祝いを流す」を使えます。</p>
   <p><strong>バーチャル対戦</strong>は、紙を使わない別のゲームです。画面のカードが自動で開き、CPU3人と先着を競います。</p>
   <p>抽選機から飛び出した「?」のカプセルが、無駄に壮大なカメラ演出を経て割れ、中から番号の玉が出ます。最初の1球は必ず本物のビンゴマシンです。その後は「よく出る」なら70%の割合で演出が入り、長い演出は全種類を一巡するまで同じものは出ません。長い演出2回ごとに、短い演出(スロット、ハンマー、居合斬り、大回転ホイール)が1回入ります。12球目から18球目のどこかで1回と、その後のおよそ15球ごとに、残っている玉が全部で競う「全球サバイバル」(約30秒)が入ります。番号は、列、十の位、一の位の順に明かします(1から9は、列の次に番号)。どの番号が出る確率も同じです。</p>
-  <p>「玉転がしレース」と「大回転ホイール」では、候補の番号が最初から画面に出るので、来てほしい番号を応援できます。候補は、まだ出ていない番号から偏りなく選んでいて、どれも同じ確率で当たります。</p>
+  <p>「玉転がしレース」「風船サバイバル」「大回転ホイール」では、候補の番号が最初から画面に出るので、来てほしい番号を応援できます。候補は、まだ出ていない番号から偏りなく選んでいて、どれも同じ確率で当たります。「玉転がしレース」と「風船サバイバル」だけは、長い演出が一巡する間に2回ずつ入ります。</p>
   <p>番号は毎回、残りの玉から同じ確率で選びます。演出の種類や有無は番号と関係ありません。パチンコ盤とルーレットで玉が入る文字は、出る番号の列と一致します。全球サバイバルも、番号を先に同じ確率で選んでいます。そのうえで玉どうしの試合を計算で何通りも作り、選んだ番号が最後まで残った試合を流します。</p>
   <div class="row"><button class="main" data-close>わかった</button></div>
 </dialog>
@@ -452,7 +452,7 @@ class Stage {
     this.agit = .12; this.agitTo = .12; this.push = 0; this.pushTo = 0; this.shake = 0; this.kick = 0; this.party = 0; this.heat = 0; this.mx = this.my = 0; this.t = 0;
     this.gold = new THREE.MeshStandardMaterial({ color: '#ffb52b', metalness: 1, roughness: .22 });
     this.set(); this.drum(); this.crowd(); this.heroBall(); this.signs();
-    this.fx = new Particles(this); this.card = new Card3D(this); this.lamp = new THREE.PointLight("#fff", 0, 9); s.add(this.lamp); this.show = null; this.shows = [new Cage(this), new Coaster(this), new Pachinko(this), new Domino(this), new Bowling(this), new Space(this), new Roulette(this), new Crane(this), new Golf(this), new Boulder(this), new Press(this), new Sea(this), new Rings(this), new Slot(this), new Hammer(this), new Sonic(this), new Last(this), new Iai(this), new Gacha(this), new Race(this), new Wheel(this)]; this.shows[0].props();
+    this.fx = new Particles(this); this.card = new Card3D(this); this.lamp = new THREE.PointLight("#fff", 0, 9); s.add(this.lamp); this.show = null; this.shows = [new Cage(this), new Coaster(this), new Pachinko(this), new Domino(this), new Bowling(this), new Space(this), new Roulette(this), new Crane(this), new Golf(this), new Boulder(this), new Press(this), new Sea(this), new Rings(this), new Slot(this), new Hammer(this), new Sonic(this), new Last(this), new Iai(this), new Gacha(this), new Race(this), new Wheel(this), new Balloon(this)]; this.shows[0].props();
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); r.setRenderTarget(rt); r.compile(s, this.cam); r.setRenderTarget(null);   // 全演出の描画プログラムを、実際の描画と同じ条件で先に作る。条件が違うと使われず、演出の途中で作り直しになって一瞬止まる
     const c = this.comp = new EffectComposer(r, rt); c.setPixelRatio(this.pr);
     c.addPass(new RenderPass(s, this.cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .26, .4, 1.35); c.addPass(this.bloom);
@@ -2019,27 +2019,32 @@ class Last extends Show {
 /** 候補の玉。抽選済みの番号と、残りから無作為に選んだ番号を並べ、番号の描かれた玉と、いつもカメラを向く番号札を用意する。候補が最初から見える演出で使う。
     候補に入る番号はすべて残りから同じ確率で選ばれるので、画面に出たどの番号も、当たる確率は同じになる */
 class Pick {
-  constructor(g, r, K, q = 1) {
-    this.K = K; this.r = r; this.q = q; const geo = new THREE.SphereGeometry(r, 48, 32), cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, t }; };
-    this.b = Array.from({ length: K }, () => { const { c, t } = cv(512, 256), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: .24, envMapIntensity: .9 })); m.visible = false; g.add(m); return { m, c, t }; });
+  // q:番号札の絵の細かさ big:玉に描く番号の大きさ star:自分のカードにある番号の玉を、黄色くして星を描くか lift:番号を玉の上寄りに描く量
+  constructor(g, r, K, q = 1, big = 1, star = false, lift = 0) {
+    this.K = K; this.r = r; this.q = q; this.big = big; this.star = star; this.lift = lift; const geo = new THREE.SphereGeometry(r, 48, 32), cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { c, t }; };
+    this.b = Array.from({ length: K }, () => { const { c, t } = cv(512, 256), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: .24, envMapIntensity: .9 })); m.visible = false; g.add(m); return { m, c, t }; }); this.hd = cv(1024, 512);
     this.g = Array.from({ length: K }, () => { const { c, t } = cv(256 * q, 192 * q), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); s.renderOrder = 12; s.visible = false; g.add(s); return { c, t, s, x: 0, y: 0 }; });
   }
   // 候補を決める。winは当たりになる玉が何番目か。残りが足りないときは、番号のない白い玉でうめる
   deal(n, win, mute) {
     const dr = new Set(G ? G.drawn : []); dr.delete(n); if (mute) { const had = [...dr].sort(() => Math.random() - .5); while (75 - dr.size < this.K) dr.delete(had.pop()); } const rest = []; for (let i = 1; i <= 75; i++) if (!dr.has(i) && i !== n) rest.push(i); for (let i = rest.length - 1; i > 0; i--) { const j = fairInt(i + 1);[rest[i], rest[j]] = [rest[j], rest[i]]; }
-    this.n = Array.from({ length: this.K }, (_, i) => i === win ? n : rest.pop() || 0); this.win = win; this.mine = this.n.map(v => !v || this.solo() < 1 ? 0 : G.j.waits?.has(v) || v === n && this.hot(n) ? 2 : G.card.n.includes(v) ? 1 : 0); this.n.forEach((v, i) => { this.face(i, v); this.label(i, v, this.mine[i]); this.g[i].x = this.g[i].y = 0; this.g[i].s.visible = false; }); return this.n;
+    this.n = Array.from({ length: this.K }, (_, i) => i === win ? n : rest.pop() || 0); this.win = win; this.mine = this.n.map(v => !v || this.solo() < 1 ? 0 : G.j.waits?.has(v) || v === n && this.hot(n) ? 2 : G.card.n.includes(v) ? 1 : 0); this.n.forEach((v, i) => { this.face(i, v); this.b[i].m.material.map = this.b[i].t; this.label(i, v, this.mine[i]); this.g[i].x = this.g[i].y = 0; this.g[i].s.visible = false; }); this.face(win, n, this.hd); return this.n;
   }
   // バーチャル対戦のときだけ、自分のカードにある番号の札に星を付ける
   solo() { return G && G.mode === 'solo' && G.card ? 1 : 0; }
   hot(n) { const s = opened(); s.delete(n); return G.card.judge(s).waits.has(n); }
   // 玉の模様。白い丸の中に、列の文字と大きな番号を正面と裏に描く
-  face(i, n) {
-    const { c, t } = this.b[i], g = c.getContext('2d'), W = 512, H = 256; g.fillStyle = n ? COL[colOf(n)] : '#e9e4da'; g.fillRect(0, 0, W, H); if (n) for (const x of [.25, .75]) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(W * x, H / 2, H * .37, H * .37, 0, 0, TAU); g.fill(); text(g, L[colOf(n)], W * x, H * .27, H * .13, COL[colOf(n)]); text(g, n, W * x, H * .55, H * .37, '#1c0106'); } t.needsUpdate = true;
+  face(i, n, o = this.b[i]) {
+    const { c, t } = o, g = c.getContext('2d'), W = c.width, H = c.height, z = this.big, h0 = this.lift; g.fillStyle = n ? COL[colOf(n)] : '#e9e4da'; g.fillRect(0, 0, W, H); if (n) for (const x of [.25, .75]) { g.fillStyle = this.star && this.mine[i] ? ['', '#fff6c2', '#ffe676'][this.mine[i]] : '#fff'; g.beginPath(); g.ellipse(W * x, H * (.5 - h0), H * .37 * z, H * .37 * z, 0, 0, TAU); g.fill(); text(g, L[colOf(n)], W * x, H * (.5 - h0 - .23 * z), H * .13 * z, COL[colOf(n)]); text(g, n, W * x, H * (.5 - h0 + .05 * z), H * .37 * z, '#1c0106'); if (this.star && this.mine[i]) this.mark(g, W * x, H * (.5 - h0 + .295 * z), H * .075, H * .024); } t.needsUpdate = true;
   }
+  // 星印
+  mark(g, x, y, R, w) { g.save(); g.translate(x, y); g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? R * .44 : R; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = w; g.strokeStyle = '#12020a'; g.stroke(); g.fillStyle = '#ffd43a'; g.fill(); g.restore(); }
+  // 大写しになる当たりの玉を、同じ模様の細かい絵に差し替える
+  sharp() { this.b[this.win].m.material.map = this.hd.t; }
   // 番号札。markが1なら自分のカードにある番号、2ならそろうとビンゴになる番号
   label(i, n, mark = 0) {
     const { c, t } = this.g[i], g = c.getContext('2d'), z = this.q; g.setTransform(z, 0, 0, z, 0, 0); g.clearRect(0, 0, 256, 192); if (!n) { t.needsUpdate = true; return; } g.font = FONT(132); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText(n), y = 112 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2; g.lineJoin = 'round'; if (mark) { g.lineWidth = 46; g.strokeStyle = mark > 1 ? '#ffe45c' : '#ffffff'; g.strokeText(n, 128, y); } g.lineWidth = 34; g.strokeStyle = '#12020a'; g.strokeText(n, 128, y); g.lineWidth = 20; g.strokeStyle = COL[colOf(n)]; g.strokeText(n, 128, y); g.fillStyle = '#fff'; g.fillText(n, 128, y);
-    if (mark) { g.save(); g.translate(128, 22); g.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, R = k % 2 ? 11 : 25; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); } g.closePath(); g.lineWidth = 9; g.strokeStyle = '#12020a'; g.stroke(); g.fillStyle = '#ffd43a'; g.fill(); g.restore(); } t.needsUpdate = true;
+    if (mark) this.mark(g, 128, 22, 25, 9); t.needsUpdate = true;
   }
   // 番号札を置く。show[i]は大きさ(0で消える)。重なった札は画面の上で押しのけ合い、離れると玉の真上へ戻る
   tags(cam, oy, show, dt, k = 1, gap = .28) {
@@ -2060,7 +2065,7 @@ class Rival extends Show {
   /* 入り: 抽選機から、候補の8個が続けて飛び出す */
   async before() {
     const st = this.st, D = 2.15; this.ph = 'pre'; this.t = 0; this.g.visible = false; st.sky(0); let P0 = 0; const J = this.jet ??= Array.from({ length: this.K }, () => { const m = new THREE.Mesh(st.balls[0].m.geometry, st.balls[0].m.material); m.visible = false; st.s.add(m); return m; }), at = i => .72 + i * .15; S.air();
-    await T.run(D, u => { const t = u * D, dt = t - P0; P0 = t; this.t = t; this.work?.(3); st.hover(t > .6 ? -1 : t); st.agit = 1 + clamp(t - .4) * 1.2; this.ev('al', t > .45, () => { S.siren(); S.noise(.9, { f: 200, to: 3600, q: 1.4, v: .4, soft: .6 }); }); this.pk.n.forEach((n, i) => { const s = t - at(i), m = J[i]; if (!n) return; this.ev('j' + i, s > 0, () => { const b = st.balls[n - 1]; b.on = b.m.visible = false; m.material = b.m.material; S.key(i); S.noise(.18, { f: 700 + i * 160, to: 3800, q: 1.6, v: .35, soft: .03 }); st.shake = Math.max(st.shake, .12); }); m.visible = s > 0 && s < 1; if (m.visible) { const a = i * 2.4; m.position.set(Math.sin(a) * .5 * s, 4.95 + 19 * s - 4 * s * s, .5 * s + Math.cos(a) * .4 * s); m.rotation.set(a + s * 9, a * 2 + s * 5, 0); } }); });
+    await T.run(D, u => { const t = u * D, dt = t - P0; P0 = t; this.t = t; this.work?.(3); this.ev('hd', true, () => st.r.initTexture(this.pk.hd.t)); st.hover(t > .6 ? -1 : t); st.agit = 1 + clamp(t - .4) * 1.2; this.ev('al', t > .45, () => { S.siren(); S.noise(.9, { f: 200, to: 3600, q: 1.4, v: .4, soft: .6 }); }); this.pk.n.forEach((n, i) => { const s = t - at(i), m = J[i]; if (!n) return; this.ev('j' + i, s > 0, () => { const b = st.balls[n - 1]; b.on = b.m.visible = false; m.material = b.m.material; S.key(i); S.noise(.18, { f: 700 + i * 160, to: 3800, q: 1.6, v: .35, soft: .03 }); st.shake = Math.max(st.shake, .12); }); m.visible = s > 0 && s < 1; if (m.visible) { const a = i * 2.4; m.position.set(Math.sin(a) * .5 * s, 4.95 + 19 * s - 4 * s * s, .5 * s + Math.cos(a) * .4 * s); m.rotation.set(a + s * 9, a * 2 + s * 5, 0); } }); });
     J.forEach(m => m.visible = false); this.g.visible = true; this.sk?.time(0, st); if (T.speed <= 5) deco(.35, k => $('flash').style.opacity = (1 - k) * (opt.calm ? .2 : .6));
   }
   async finale() { }
@@ -2071,9 +2076,13 @@ class Rival extends Show {
   // 宙を舞う玉の回り方を決める。空中では向きも速さも変えずに回り、着地したときに番号がちょうど見る人の方を向く。q0:飛び出すときの向き at:着地点 eye:見る人の位置
   aim(q0, at, eye) { const d = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, at, new THREE.Vector3(0, 1, 0))).multiply(q0.clone().invert()); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w); const ax = new THREE.Vector3(d.x, d.y, d.z); if (ax.length() < 1e-4) ax.set(1, 0, 0); this.wr = { q0: q0.clone(), ax: ax.normalize(), an: 2 * Math.acos(clamp(d.w, -1, 1)) + TAU }; }
   turn(m, s, T1) { const w = this.wr, u = s < T1 ? s / T1 * .97 : 1 - .03 * Math.exp(-(s - T1) * 22); m.quaternion.setFromAxisAngle(w.ax, w.an * u).multiply(w.q0); }
+  // 画面に縦h・横wが入る距離。縦長の画面では横幅で決まる
+  far2(h, w) { const as = innerWidth / innerHeight, k = Math.tan(23 * Math.PI / 180), q = as < 1 ? Math.sqrt(as) : 1; return Math.max(h / 1.68 / (k / q), w / 2 / (k / q * as)); }
+  // 形をまとめて1つにする。listは[形, 色]の並びで、色は頂点に塗る
+  static fuse(list) { const P = [], N = [], C = [], c = new THREE.Color(), o = new THREE.BufferGeometry(); for (const [geo, col] of list) { const q = geo.index ? geo.toNonIndexed() : geo, p = q.attributes.position.array, n = q.attributes.normal.array; c.set(col); for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); N.push(n[i], n[i + 1], n[i + 2]); C.push(c.r, c.g, c.b); } } o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return o; }
   // 画面の花火と紙吹雪。中央の玉の番号にかからない場所に、今の画角に合わせて置く
   spark(i) {
-    const st = this.st, z = Math.tan(st.cam.fov * Math.PI / 360) / Math.tan(Math.PI / 10), X = x => innerWidth * (.5 + (x - .5) * z), Y = y => innerHeight * (.5 + (y - .5) * z), [x, y] = (this.tall ? [[.2, .17], [.8, .13], [.17, .3], [.84, .27], [.5, .08]] : [[.14, .25], [.86, .2], [.2, .54], [.82, .5], [.08, .38]])[i];
+    const st = this.st, z = Math.tan(st.cam.fov * Math.PI / 360) / Math.tan(Math.PI / 10), X = x => innerWidth * (.5 + (x - .5) * z), Y = y => innerHeight * (.5 + (y - .5) * z), [x, y] = (this.tall ? [[.2, .17], [.8, .13], [.17, .3], [.84, .27], [.5, .08]] : [[.12, .25], [.88, .2], [.09, .5], [.91, .46], [.07, .36]])[i];
     st.hud.visible = true; st.fx.burst(X(x), Y(y), this.tall ? 90 : 170, [3, 4, 2, 1, 5][i]); st.fx.confetti(X(i % 2 ? .02 : .98), Y(.85), 40, 2.6, i % 2 ? 1 : -1);
   }
 }
@@ -2255,14 +2264,14 @@ class Race extends Rival {
       const s = t - this.tl[i], j = i * 3, l = i * 4; m.visible = t > 0; if (t < tg - .25) { const H = 9, t0 = Math.sqrt(2 * H / 14); m.position.set(A[j], A[j + 1] + (s < -t0 ? H + 5 : s < 0 ? 7 * (t0 * t0 - (s + t0) * (s + t0)) : this.hop(s)), A[j + 2]); m.visible = s > -t0; m.quaternion.copy(this.f0[i]); const w = s < 0 ? s : 0; m.quaternion.premultiply(q.setFromAxisAngle(v.set(.8, .6, 0), w * 9)); }
       else { m.position.set(lerp(A[j], B[j], f), lerp(A[j + 1], B[j + 1], f), lerp(A[j + 2], B[j + 2], f)); m.quaternion.set(a[l], a[l + 1], a[l + 2], a[l + 3]).slerp(q.set(b[l], b[l + 1], b[l + 2], b[l + 3]), f).multiply(this.f0[i]); if (m.position.y < -8.8) m.visible = false; }
     });
-    if (t > this.tu) { const m = pk.b[this.win].m; if (!this.wr) { const i = this.win * 4, a = this.Q[Math.min(this.end - 1, Math.floor((this.tu - tg + .25) * 120))]; this.aim(new THREE.Quaternion(a[i], a[i + 1], a[i + 2], a[i + 3]).multiply(this.f0[this.win]), new THREE.Vector3(C.bowl.x, C.top.y, C.bowl.z), this.eye()); } this.turn(m, t - this.tu, C.land); }
+    if (t > this.tu) { const m = pk.b[this.win].m; if (!this.wr) { this.pk.sharp(); const i = this.win * 4, a = this.Q[Math.min(this.end - 1, Math.floor((this.tu - tg + .25) * 120))]; this.aim(new THREE.Quaternion(a[i], a[i + 1], a[i + 2], a[i + 3]).multiply(this.f0[this.win]), new THREE.Vector3(C.bowl.x, C.top.y, C.bowl.z), this.eye()); } this.turn(m, t - this.tu, C.land); }
     // 影
     this.sh.forEach((o, i) => { const p = pk.b[i].m.position, [h, n] = pk.b[i].m.visible ? this.under(p.x, p.y, p.z) : [-99]; const g = p.y - h - C.R; o.visible = h > -50 && g < 1.8 && !(t > this.tw && i === this.win); if (!o.visible) return; o.position.set(p.x, h, p.z).addScaledVector(v.set(...n), .012); o.quaternion.setFromUnitVectors(Y, v); o.scale.setScalar(.62 + g * .35); o.material.opacity = clamp(1 - g / 1.8) * .95; });
     // 扉、風車、柱
     const o = clamp((t - tg) / .16); this.doors.forEach(d => d.rotation.x = o * o * 1.62); const w = [lerp(this.A[i0][0], this.A[i1][0], f), lerp(this.A[i0][1], this.A[i1][1], f), this.A[i0][2]]; this.mill.rotation.z = Math.atan2(w[1], w[0]); this.pil.visible = w[2] > C.bowl.y - C.bowl.deep; this.pil.position.y = w[2] - .02; const cl = lerp(this.A[i0][3], this.A[i1][3], f); this.cl2.visible = cl > .001; this.cl2.position.y = C.bowl.y + cl;
     // 順位。進んだ道のりで決め、首位が入れ替わったら王冠が移る
     const live = t > tg + .3 && t < tg + Math.min(...this.ins), way = pk.b.map(({ m }, i) => t - tg > this.outs[i] ? -1 : C.way([m.position.x, m.position.y, m.position.z])); if (live) { let e = 0; way.forEach((x, i) => { if (x > way[e]) e = i; }); if (e !== this.ld && (this.ld < 0 || way[e] > way[this.ld] + .35) && t - this.lt > .4) { this.ld = e; this.lt = t; if (!quiet) { S.tick(); S.key(7 + Math.floor(way[e] / 10)); } } } this.way = way;
-    const lost = i => t - tg - this.outs[i], zf = pk.b.map((o, i) => { const s = t - this.tl[i]; return ease.back(clamp((s - .02) / .25)) * (1 - clamp((lost(i) - .5) / .5)) * (i === this.win ? 1 - clamp((t - this.tw - .5) / .3) : 1 - .9 * clamp((t - this.tk + .3) / .3)); }); this.zf = zf;
+    const lost = i => t - tg - this.outs[i], zf = pk.b.map((o, i) => { const s = t - this.tl[i]; return ease.back(clamp((s - .02) / .25)) * (1 - clamp((lost(i) - .5) / .5)) * (i === this.win ? 1 - clamp((t - this.tw - .5) / .3) : 1 - clamp((t - this.tk + .3) / .3)); }); this.zf = zf;
     // 鍵盤が光る、穴の光、時間帯
     this.keys.forEach((m, i) => m.emissiveIntensity = .9 * Math.exp(-Math.max(0, t - this.kt[i]) * 5) * (t >= this.kt[i] ? 1 : 0)); const l = ['#ff3a3a', '#ff3a3a', '#3dff7a']; this.lamps.forEach((m, i) => { const on = t > tg - 1.8 + i * .9; m.color.set(on && (i < 2 ? t < tg : 1) ? l[i] : '#3a1a1a').multiplyScalar(on ? 1.7 : 1); });
     const g0 = Math.min(...this.ins), dy = this.day = clamp((t - tg - 1) / (this.T - 2.2)); this.sk.time(dy, st, dt); const heat = clamp((t - tg - g0) / Math.max(1, this.T - g0)), fire = t > this.tw ? Math.exp(-(t - this.tw) * 2) : 0; this.bm.material.uniforms.k.value = (.1 + heat * .35 + fire * .8 + clamp((t - this.tu) / .2) * .5) * (1 - .86 * clamp((t - this.tk + .25) / .3)); this.hm.color.set('#ffd75a').multiplyScalar(1 + heat * .8 + fire); this.hw.color.set('#ffb84a').multiplyScalar(.8 + heat * .9 + fire); this.hf.color.set('#fff0c4').multiplyScalar(.9 + heat * .8 + fire);
@@ -2372,7 +2381,7 @@ class Wheel extends Rival {
   async before() {
     const st = this.st, W = Wheel, D = this.preT = W.go + W.gap * 11 + W.fly + .12; this.ph = 'pre'; this.t = 0; st.sky(0); let P0 = 0; const A = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion(), ax = new THREE.Vector3(); S.air();
     await T.run(D, u => {
-      const t = u * D, dt = t - P0; P0 = t; this.t = t; st.hover(t > .6 ? -1 : t); st.agit = 1 + clamp(t - .3) * 1.2; this.sink(t); this.ev('al', t > .2, () => { S.siren(); S.noise(.8, { f: 2600, to: 300, q: 1.2, v: .35, soft: .2 }); }); this.ev('dn', t > .92, () => { S.boom(); S.noise(.3, { f: 1900, to: 500, q: 3, v: .6, rev: 1 }); S.tone(120, .5, { type: 'triangle', to: 60, v: .5 }); this.jolt(.5); });
+      const t = u * D, dt = t - P0; P0 = t; this.t = t; st.hover(t > .6 ? -1 : t); st.agit = 1 + clamp(t - .3) * 1.2; this.sink(t); this.ev('hd', true, () => st.r.initTexture(this.pk.hd.t)); this.ev('al', t > .2, () => { S.siren(); S.noise(.8, { f: 2600, to: 300, q: 1.2, v: .35, soft: .2 }); }); this.ev('dn', t > .92, () => { S.boom(); S.noise(.3, { f: 1900, to: 500, q: 3, v: .6, rev: 1 }); S.tone(120, .5, { type: 'triangle', to: 60, v: .5 }); this.jolt(.5); });
       this.pk.n.forEach((n, i) => {
         if (!n) return; const s = t - W.go - i * W.gap, m = this.pk.b[i].m; m.visible = s > 0; if (s <= 0) return; this.ev('j' + i, true, () => { const b = st.balls[n - 1]; b.on = b.m.visible = false; S.noise(.16, { f: 600 + i * 110, to: 3600, q: 1.6, v: .3, soft: .03 }); st.shake = Math.max(st.shake, .1); }); const e = Math.min(1, s / W.fly);
         // 抽選機の口から、決まった穴まで弧を描く。回る速さは一定で、穴に収まるときに番号が正面を向く
@@ -2397,7 +2406,7 @@ class Wheel extends Rival {
     this.x0 = x; this.spd = w; this.wh.rotation.z = -x; this.nd.rotation.z = q; let r = this.sp.tick, m = 0; while (m < r.length && r[m][0] <= s) m++; this.now = s < 0 ? 0 : m % this.K; this.look(t, dt);
     // 当たりの玉。穴から跳ね出て弧を描き、抽選機の口の金の輪に乗る
     const u = t - this.tp, m0 = this.pk.b[this.win].m; m0.visible = u < 0 && this.pk.n[this.win] > 0; this.hb.visible = u >= 0; if (u >= 0) {
-      const F = Wheel.fall, E = this.E ??= new THREE.Vector3(); E.set(0, this.ny, 0); if (!this.wr) { this.g.updateMatrixWorld(true); this.A = this.g.worldToLocal(m0.getWorldPosition(new THREE.Vector3())); this.aim(m0.getWorldQuaternion(new THREE.Quaternion()), E, this.eye()); } const e = Math.min(u, F); this.arc(this.hb.position, this.A, E, e, F, 22); this.hb.position.y += u > F ? this.hop(u - F) : 0; this.turn(this.hb, u, F);
+      const F = Wheel.fall, E = this.E ??= new THREE.Vector3(); E.set(0, this.ny, 0); if (!this.wr) { this.pk.sharp(); this.g.updateMatrixWorld(true); this.A = this.g.worldToLocal(m0.getWorldPosition(new THREE.Vector3())); this.aim(m0.getWorldQuaternion(new THREE.Quaternion()), E, this.eye()); } const e = Math.min(u, F); this.arc(this.hb.position, this.A, E, e, F, 22); this.hb.position.y += u > F ? this.hop(u - F) : 0; this.turn(this.hb, u, F);
     }
     if (this.ph === 'main') this.sfx(t, s, m, w, quiet);
   }
@@ -2415,8 +2424,6 @@ class Wheel extends Rival {
     super.film(dt); const h = this.st, b = this.ph === 'main' ? clamp((this.t - this.tp - .5) / .6) : 0, a = this.ph === 'main' ? 1 : clamp((this.t - .3) / .6); h.key.intensity = lerp(1.6, lerp(.55, 1.2, b), a); h.s.environmentIntensity = lerp(.55, lerp(.32, .5, b), a); h.pl.position.set(lerp(1.5, 3, b), lerp(3.2, lerp(this.cy + 2, 8.6, b), a), lerp(2.6, lerp(6.5, 4.6, b), a)); h.pl.distance = lerp(18, 40, a); h.pl.color.set('#fff0dc'); h.pl.intensity = lerp(40, lerp(150, 26, b), a); h.back.position.set(0, lerp(4, this.cy, a), lerp(-4.5, -6.2, a)); h.back.distance = 34; h.back.color.set('#6a4dff'); h.back.intensity = lerp(160, 210, a);
     h.lamp.position.set(-2.1, this.ny + 1.9, 2.4); h.lamp.distance = 8; h.lamp.color.set('#fff4e2'); h.lamp.intensity = 5 * b;
   }
-  // 画面に縦h・横wが入る距離。縦長の画面では横幅で決まる
-  far2(h, w) { const as = innerWidth / innerHeight, k = Math.tan(23 * Math.PI / 180), q = as < 1 ? Math.sqrt(as) : 1; return Math.max(h / 1.68 / (k / q), w / 2 / (k / q * as)); }
   preView() {
     const V = (x, y, z) => new THREE.Vector3(x, y, z), t = this.t, u = ease.io(clamp((t - .3) / .95)), d = this.far2(17, 13.6) + this.cz; return { shot: 'near', p: V(lerp(1.6, 0, u), lerp(4.5, 9.6, u), lerp(7.2 - Math.min(t, .3), d, u)), l: V(0, lerp(3.7, 11.6, u), lerp(0, this.cz, u)), f: 46, lag: 14 };
   }
@@ -2427,6 +2434,147 @@ class Wheel extends Rival {
     }
     if (t > this.te + .3) { const d = this.far2(8.4, 7); return { shot: 'near', p: V(.8, cy + 3.4, cz + d), l: V(0, cy + 3.9, cz), f: 46, lag: 6 }; }
     const u = ease.io(clamp((t - this.slow + .5) / 1.5)), z = clamp((t - this.te + this.hold + .15) / .5), d = lerp(lerp(full, full * .97, clamp((t - Wheel.ts) / 1.5)), near * (1 - .2 * z), u); return { shot: 'near', p: V(Math.sin(t * .5) * .8 * (1 - u), lerp(cy, cy + 5, u), cz + d), l: V(0, lerp(cy + .75, cy + 5.35 + .15 * z, u), cz), f: 46, lag: 6 };
+  }
+}
+
+/** 風船の計算。玉1個に風船が3個ずつ付き、割れるたびに低くなり、全部割れると落ちる。手前から飛んでくるダーツは風船を狙うが、風と手のぶれで外れることもある。
+    四則演算と平方根だけを使うので、同じ種からはどの端末でも同じ勝負になる */
+class Drift {
+  static K = 8; static R = .66; static B = .5; static H = 1 / 240; static Tb = 3.6; static tf = .8; static g = 9;   // 玉の数、玉と風船の半径、1目盛りの時間、最初のダーツを投げる時刻、ダーツが飛ぶ時間、ダーツにかかる重力
+  static L = [1.72, 2.08, 2.46]; static lv = [-30, -1.75, -.5, .75];   // 紐の長さ(玉の中心から風船の中心まで)、残りの風船の数ごとの浮く高さ
+  static sp = [0, 0, 2.8, 2.5, 2.25, 2.05, 1.9, 1.78, 1.68];   // 残っている玉の数ごとの、横の間隔。玉が減ると真ん中へ寄る
+  static wv = [0, 0, 1, 2, 4, 6, 7, 7, 8]; static gap = [9, 9, 1.45, 1.3, 1.25, 1.2, 1.15, 1.1, 1.1];   // 残っている玉の数ごとの、続けて投げる本数と、次に投げ始めるまでの間
+  constructor(seed) {
+    const D = Drift, r = this.r = seeded(seed), K = D.K; this.t = 0; this.win = -1; this.T = 0; this.nx = D.Tb; this.q = D.wv[K]; this.fl = []; this.pops = []; this.near = []; this.clang = []; this.thr = []; this.out = Array(K).fill(0); this.log = [];
+    this.at = Array.from({ length: K }, (_, i) => i * .14 - .25);   // 雲の下から浮かび上がってくる時刻
+    this.b = Array.from({ length: K }, (_, i) => { const x = this.seat(i, K); return { p: [x, -9.5, 0], v: [0, 0, 0], q: [0, 0, 0], x, n: 3, up: 0 }; }); this.a = []; for (let i = 0; i < K; i++) for (let j = 0; j < 3; j++) { const p = this.b[i].p; this.a.push({ u: i, j, p: [p[0] + (j - 1) * .5, p[1] + 1.6 + j * .3, p[2] + (j === 1 ? .3 : -.2)], v: [0, 0, 0], q: [0, 0, 0], on: true }); }
+    this.w = Array.from({ length: K + 1 }, () => ({ a: [0, 0], b: [r() - .5, r() - .5], t: 0, d: .7 + r() * .7, o: [0, 0] }));   // 風。向きと強さがゆっくり変わる。最後の1つは全体に吹く風
+  }
+  // k番目の玉の、横の位置。nは残っている玉の数
+  seat(k, n) { return (k - (n - 1) / 2) * Drift.sp[n]; }
+  blow(w) { const s = Math.min(1, (this.t - w.t) / w.d), e = s * s * (3 - 2 * s); for (let k = 0; k < 2; k++) w.o[k] = w.a[k] + (w.b[k] - w.a[k]) * e; if (s >= 1) { w.a = w.b; w.b = [this.r() - .5, this.r() - .5]; w.t = this.t; w.d = .7 + this.r() * .9; } }
+  alive() { let n = 0; for (const o of this.b) if (o.n) n++; return n; }
+  // 残っている風船を無作為に選んで投げる。飛んでいる間の動きを読んで狙うが、手がぶれる
+  throw() {
+    const D = Drift, r = this.r, U = []; this.b.forEach((o, i) => { if (o.n) U.push(i); }); const u = U[Math.floor(r() * U.length)], C = this.a.filter(o => o.on && o.u === u), o = C[Math.floor(r() * C.length)], g = () => (r() + r() + r() - 1.5) * 2, e = U.length > 3 ? .25 : U.length > 2 ? .32 : .42, f = D.tf, b = this.b[u];
+    const S = [(r() - .5) * 13, -12 + r() * 1.5, 22], A = [o.p[0] + (b.x - b.p[0]) * .3 + g() * e, o.p[1] + (D.lv[b.n] - b.p[1]) * .6 + g() * e, o.p[2]], v = [(A[0] - S[0]) / f, (A[1] - S[1]) / f + D.g / 2 * f, (A[2] - S[2]) / f], k = this.thr.length; this.fl.push({ k, p: [...S], v, u, lo: 9, lu: -1, lt: 0, hit: 0, bo: 0 }); this.thr.push([this.t, u, U.length]); this.log.push([[this.t, ...S, ...v]]);
+  }
+  mark(q) { this.log[q.k].push([this.t, ...q.p, ...q.v]); }   // ダーツの動きが変わった時刻と、そのときの位置と速度を控える
+  step() {
+    const D = Drift, h = D.H, t = this.t, { a, b } = this, K = D.K, W = this.w, G = W[K].o, cd = this.win < 0 ? 1 : .35; for (const w of W) this.blow(w); let k0 = 0; const n0 = this.alive();
+    // 力を加えて動かす。玉は、残りの風船の数で決まる高さへ、ばねのように引かれる。席は、残っている玉どうしで詰めていく。upは、はじめに浮かび上がる間の上昇気流の速さ
+    for (let i = 0; i < K; i++) {
+      const o = b[i], w = W[i].o, p = o.p, v = o.v; for (let k = 0; k < 3; k++) o.q[k] = p[k]; if (o.n) {
+        const s = Math.min(1, Math.max(0, (t - this.at[i]) / 1.6)), Y = -9.5 + (D.lv[o.n] + 9.5) * s * s * (3 - 2 * s); o.up = (D.lv[o.n] + 9.5) * 6 * s * (1 - s) / 1.6; o.x += (this.seat(k0++, n0) - o.x) * 1.5 * h;
+        v[0] += ((o.x - p[0]) * 6 - v[0] * 2.4 + (w[0] * 2 + G[0] * 2.4) * cd) * h; v[1] += ((Y - p[1]) * 7 - v[1] * 2.2) * h; v[2] += (-p[2] * 9 - v[2] * 3 + w[1] * 1.2 * cd) * h;
+      } else v[1] -= 13 * h; for (let k = 0; k < 3; k++) p[k] += v[k] * h;
+    }
+    for (const o of a) { if (!o.on) continue; const w = W[o.u].o, p = o.p, v = o.v; for (let k = 0; k < 3; k++) o.q[k] = p[k]; v[0] += ((w[0] * 4.4 + G[0] * 5) * cd - v[0] * 2.6) * h; v[1] += (17 - (v[1] - b[o.u].up) * 2.6) * h; v[2] += (G[1] * 3 * cd - v[2] * 2.6) * h; for (let k = 0; k < 3; k++) p[k] += v[k] * h; }
+    // 紐の長さと、風船どうし、風船と玉、風船と他の風船の紐の重なりを解く
+    for (let n = 0; n < 4; n++) {
+      for (let i = 0; i < a.length; i++) {
+        const o = a[i]; if (!o.on) continue; const P = o.p, B = b[o.u].p, x = P[0] - B[0], y = P[1] - B[1], z = P[2] - B[2], d = Math.sqrt(x * x + y * y + z * z), l = D.L[o.j]; if (d > l) { const e = (d - l) / d; P[0] -= x * e * .94; P[1] -= y * e * .94; P[2] -= z * e * .94; B[0] += x * e * .06; B[1] += y * e * .06; B[2] += z * e * .06; }
+        for (let m = i + 1; m < a.length && a[m].u <= o.u + 3; m++) if (a[m].on) this.push(P, a[m].p, D.B * 2, .5); for (let m = Math.max(0, o.u - 2); m <= Math.min(K - 1, o.u + 2); m++) if (b[m].n) this.push(b[m].p, P, D.R + D.B, .1);
+        for (let m = o.u * 3; m < o.u * 3 + 3; m++) if (m !== i && a[m].on && a[m].j > o.j) { const Q = a[m].p, X = Q[0] - B[0], Y = Q[1] - B[1], Z = Q[2] - B[2], s = Math.min(1, Math.max(0, ((P[0] - B[0]) * X + (P[1] - B[1]) * Y + (P[2] - B[2]) * Z) / (X * X + Y * Y + Z * Z))), N = [B[0] + X * s, B[1] + Y * s, B[2] + Z * s]; this.push(N, P, D.B + .03, 0); }
+      }
+      for (let i = 0; i < K; i++) for (let m = i + 1; m < K; m++) if (b[i].n && b[m].n) this.push(b[i].p, b[m].p, D.R * 2 + .02, .5);
+    }
+    for (const o of b) for (let k = 0; k < 3; k++) o.v[k] = (o.p[k] - o.q[k]) / h; for (const o of a) if (o.on) for (let k = 0; k < 3; k++) o.v[k] = (o.p[k] - o.q[k]) / h;
+    // ダーツ。何本か続けて投げ、少し間をおく。風船に刺されば割れ、玉に当たれば弾かれる
+    if (this.win < 0 && t >= this.nx) { this.throw(); if (--this.q > 0) this.nx = t + .15 + this.r() * .14; else { this.q = D.wv[n0]; this.nx = t + D.gap[n0] * (.92 + this.r() * .16); } }
+    for (const q of this.fl) {
+      q.v[1] -= D.g * h; for (let k = 0; k < 3; k++) q.p[k] += q.v[k] * h; const P = q.p; if (P[2] > 3.5 || P[2] < -4) continue; for (const o of a) { if (!o.on) continue; const x = P[0] - o.p[0], y = P[1] - o.p[1], z = P[2] - o.p[2], d = Math.sqrt(x * x + y * y + z * z) - D.B; if (d < 0) this.pop(o, q); else if (d < q.lo) { q.lo = d; q.lu = o.u; q.lt = t; } }
+      if (!q.bo) for (let i = 0; i < K; i++) { const o = b[i], x = P[0] - o.p[0], y = P[1] - o.p[1], z = P[2] - o.p[2], d2 = x * x + y * y + z * z; if (d2 < D.R * D.R) { const d = Math.sqrt(d2), n = [x / d, y / d, z / d], c = q.v[0] * n[0] + q.v[1] * n[1] + q.v[2] * n[2]; q.bo = 1; for (let k = 0; k < 3; k++) { const u = q.v[k]; q.v[k] = (q.v[k] - 1.5 * c * n[k]) * .3; if (o.n) o.v[k] += (u - q.v[k]) * .05; } this.clang.push([t, i, q.k]); this.mark(q); } }
+    }
+    this.fl = this.fl.filter(q => { const on = q.p[2] > -16 && q.p[1] > -14; if (!on && !q.hit && !q.bo && q.lo < .4) this.near.push([q.lt, q.lu, q.lo, q.k]); return on; }); this.t += h;
+  }
+  // 点Pと点Qの間がrより近ければ離す。wはPの動く割合
+  push(P, Q, r, w) { const x = Q[0] - P[0], y = Q[1] - P[1], z = Q[2] - P[2], d2 = x * x + y * y + z * z; if (d2 >= r * r || d2 < 1e-9) return; const d = Math.sqrt(d2), e = (r - d) / d, f = 1 - w; P[0] -= x * e * w; P[1] -= y * e * w; P[2] -= z * e * w; Q[0] += x * e * f; Q[1] += y * e * f; Q[2] += z * e * f; }
+  pop(o, q) { o.on = false; q.hit++; for (let k = 0; k < 3; k++) q.v[k] *= .85; this.mark(q); const u = this.b[o.u]; u.n--; this.pops.push([this.t, o.u, o.j, u.n, ...o.p, q.k]); if (!u.n) { this.out[o.u] = this.t; if (this.alive() === 1 && this.win < 0) { this.win = this.b.findIndex(x => x.n); this.T = this.t; } } }
+}
+
+/** 風船サバイバル。雲の上に浮かぶ8個の玉に、風船が3個ずつ付いている。手前から次々に飛んでくるダーツに風船を全部割られた玉は、雲の下へ落ちていく。最後まで浮いていた玉が当たり。空は昼から夕焼けへ変わる */
+class Balloon extends Rival {
+  static only = null; static hue = ['#ff2f45', '#ff8412', '#ffcf14', '#2fbf55', '#12b9d6', '#2f74ff', '#9447ff', '#ff58ab'];   // hue:玉ごとの風船の色
+  static seeds = [[1331, 0], [41999, 0], [32479, 0], [22948, 0], [51693, 1], [41114, 1], [51850, 1], [12091, 1], [13085, 2], [51633, 2], [71774, 2], [1622, 2], [41167, 3], [22975, 3], [22707, 3], [42725, 3], [52734, 4], [72730, 4], [72517, 4], [11978, 4], [41048, 5], [41680, 5], [41726, 5], [42787, 5], [52431, 6], [11071, 6], [52317, 6], [22248, 6], [72768, 7], [31552, 7], [72849, 7], [31776, 7]];   // 試合になる種と、勝つ玉の番号。どの場所の玉も同じ数だけ勝ち、途中の様子から勝つ玉を言い当てられないように、選ばない場合と同じ割合にそろえてある
+  far = true; oy = 3500; K = 8;
+  constructor(st) {
+    super(st); const g = this.g, D = Drift, V2 = (x, y) => new THREE.Vector2(x, y), mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .32, ...o }), many = (geo, m, n) => { const q = new THREE.InstancedMesh(geo, m, n); q.frustumCulled = false; q.count = 0; g.add(q); return q; }, C = new THREE.Color(), F = Rival.fuse; this.sk = new Sky3(g); this.pk = new Pick(g, D.R, this.K, 1, 1.13, true, .045); this.far0();
+    // 風船。下がすぼまり、結び目がある。ゴムを通る光で、ふちが明るくなる
+    { const shape = (n, k) => { const p = [V2(0, -.655), V2(.075, -.655), V2(.03, -.6), V2(.035, -.575)]; for (let i = 1; i <= n; i++) { const a = Math.PI * (1 - i / n * .985 - .012), y = Math.cos(a), r = Math.sin(a); p.push(V2(Math.max(0, r * .5 * (y < 0 ? 1 - .07 * y * y : 1)), y * .5 * (y < 0 ? 1 + .13 * y * y : 1))); } p.push(V2(0, .5)); return new THREE.LatheGeometry(p, k); }; const m = this.bm = new THREE.MeshPhysicalMaterial({ roughness: .34, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: .75 }); m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat rz=1.-abs(dot(normalize(normal),normalize(vViewPosition)));totalEmissiveRadiance+=diffuseColor.rgb*(.12+.5*rz*rz);'); }; this.bl = many(shape(26, 40), m, 24); this.sb = many(shape(14, 24), m, 120); }
+    this.sl1 = many(new THREE.CylinderGeometry(1, 1, 1, 6).translate(0, .5, 0), mat('#fffaf0', { roughness: .6 }), 144);
+    // 玉の上の金具
+    const cap = F([[new THREE.SphereGeometry(D.R + .012, 32, 6, 0, TAU, 0, .24), '#ffb52b'], [new THREE.TorusGeometry(.085, .026, 10, 24).translate(0, D.R + .075, 0), '#ffb52b']]); for (const { m } of this.pk.b) { const q = new THREE.Mesh(cap, st.gold); m.add(q); }
+    // ダーツ。先が原点で、-zの向きに飛ぶ
+    { const T = (a, b, l, z, n = 14) => new THREE.CylinderGeometry(a, b, l, n).rotateX(Math.PI / 2).translate(0, 0, z + l / 2), L1 = [[T(.017, .003, .24, 0, 10), '#f4f7fb'], [T(.05, .034, .1, .22), '#8d95a3'], [T(.05, .05, .2, .32), '#c3cad6'], [T(.034, .05, .06, .52), '#8d95a3'], [T(.022, .024, .22, .58, 10), '#2a2e38']], fin = new THREE.Shape(); for (const z of [.34, .4, .46]) L1.push([new THREE.TorusGeometry(.05, .008, 6, 18).translate(0, 0, z), '#59606e']); fin.moveTo(0, .02); fin.lineTo(.12, .15); fin.lineTo(.34, .17); fin.lineTo(.4, .1); fin.lineTo(.4, .02); fin.closePath(); for (let k = 0; k < 4; k++) L1.push([new THREE.ExtrudeGeometry(fin, { depth: .012, bevelEnabled: false }).translate(0, 0, -.006).rotateY(-Math.PI / 2).translate(0, 0, .62).rotateZ(k * Math.PI / 2 + Math.PI / 4), '#ffffff']); this.dm = many(F(L1), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .25 }), 14); }
+    // ダーツの後ろに伸びる風の筋
+    this.tm = many(new THREE.CylinderGeometry(.0, .045, 1, 8, 1, true).rotateX(-Math.PI / 2).translate(0, 0, .5), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying float z;void main(){z=position.z;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying float z;void main(){gl_FragColor=vec4(1.,1.,1.,.55*(1.-z)*smoothstep(0.,.08,z));}' }), 14); this.tm.renderOrder = 5;
+    // 割れた風船の切れ端と、破裂の光
+    this.pc = many(new THREE.SphereGeometry(.5, 5, 4, -.42, .84, Math.PI / 2 - .34, .68).translate(0, 0, -.47), mat('#ffffff', { side: THREE.DoubleSide, roughness: .38 }), 200); this.bu = many(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(256, 256, (c, w) => { const R0 = seeded(9), h = w / 2; c.translate(h, h); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 26; i++) { const a = i / 26 * TAU, r = i % 2 ? h * lerp(.3, .42, R0()) : h * lerp(.72, .98, R0()); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.globalCompositeOperation = 'destination-out'; const q = c.createRadialGradient(0, 0, 0, 0, 0, h * .5); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(.6, 'rgba(0,0,0,.85)'); q.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = q; c.fillRect(-h, -h, w, w); }) }), 10); this.bu.renderOrder = 7;
+    for (const m of [this.bl, this.sb, this.dm, this.pc, this.bu]) for (let i = 0; i < m.instanceMatrix.count; i++) m.setColorAt(i, C.set('#fff'));
+    // お祝いで一斉に上がる風船
+    const R = seeded(41); this.sw = Array.from({ length: 120 }, (_, i) => { const z = -2.5 - R() * 24; return { x: (R() - .5) * (13 - z * 1.1), z, at: R() * 1.5, v: 5 + R() * 3.5, p: R() * TAU, s: 1 + R() * .5, c: Math.floor(R() * 8) }; });
+  }
+  // 遠くに浮かぶ気球
+  far0() {
+    const g = this.g, V2 = (x, y) => new THREE.Vector2(x, y), en = new THREE.LatheGeometry([V2(.17, -1.08), V2(.3, -.86), V2(.52, -.52), V2(.74, -.16), V2(.88, .2), V2(.9, .5), V2(.8, .8), V2(.58, 1.03), V2(.3, 1.16), V2(0, 1.2)], 40), bk = Rival.fuse([[new RoundedBoxGeometry(.34, .26, .34, 2, .04).translate(0, -1.62, 0), '#9a5a2a'], [new THREE.TorusGeometry(.19, .028, 8, 20).rotateX(Math.PI / 2).translate(0, -1.47, 0), '#6d3a16'], ...[0, 1, 2, 3].map(k => [new THREE.CylinderGeometry(.008, .008, .46, 5).translate(Math.cos(k * Math.PI / 2 + .78) * .19, -1.28, Math.sin(k * Math.PI / 2 + .78) * .19), '#fff4dd'])]), bm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
+    this.hb = [[-24, 6, -48, 2.7, '#ff3b4f', '#fff6e6'], [21, 14, -52, 3, '#2f74ff', '#ffd43a'], [-9, 20, -60, 2.8, '#9447ff', '#ffb3de'], [31, 1, -56, 2.6, '#2fbf55', '#fff6e6'], [6.5, 3.5, -62, 2.4, '#ff8412', '#ffe9a8']].map(([x, y, z, s, a, b], i) => { const o = new THREE.Group(), m = new THREE.Mesh(en, new THREE.MeshStandardMaterial({ roughness: .6, map: canvasTex(512, 64, (c, W, H) => { for (let k = 0; k < 16; k++) { c.fillStyle = k % 2 ? a : b; c.fillRect(k * W / 16, 0, W / 16 + 1, H); } c.fillStyle = a; c.fillRect(0, H * .4, W, H * .1); }) })); o.add(m, new THREE.Mesh(bk, bm)); o.position.set(x, y, z); o.scale.setScalar(s); g.add(o); return { o, x, y, p: i * 1.7 }; });
+  }
+  setup(n) {
+    const [seed, win] = Balloon.only ? Balloon.only : Balloon.seeds[fairInt(Balloon.seeds.length)]; this.n = n; this.win = win; this.pk.deal(n, win, this.mute); this.c = new Drift(seed); this.P = []; this.end = 0; this.ti = this.pk.n.map(() => [0, 0, 0, 0]); this.dur = 40; this.day = 0; this.pi = 0; this.room(0); this.hue = Balloon.hue.map(x => new THREE.Color(x)); for (let i = 0; i < 24; i++) this.bl.setColorAt(i, this.hue[Math.floor(i / 3)]); this.sw.forEach((o, i) => this.sb.setColorAt(i, this.hue[o.c])); this.bl.instanceColor.needsUpdate = this.sb.instanceColor.needsUpdate = true; this.st.sky(1, '#bfe3fb');
+  }
+  // 勝負を前もって計算し、毎秒120回の位置を記録する。抽選機を映している間に少しずつ進める。玉の傾きは、紐の引く向きへ遅れてついていく
+  work(ms) {
+    if (this.end) return; const c = this.c, e = performance.now() + ms, h = 1 / 120; do {
+      const P = new Float32Array(112); c.b.forEach((o, i) => { P.set(o.p, i * 3); const w = this.ti[i]; if (o.n) { let x = 0, z = 0; for (let k = i * 3; k < i * 3 + 3; k++) { const a = c.a[k]; if (a.on) { const l = Drift.L[a.j]; x += (a.p[0] - o.p[0]) / l; z += (a.p[2] - o.p[2]) / l; } } for (const [k, q] of [[0, x], [1, z]]) { w[k + 2] += ((q / o.n * .8 - w[k]) * 90 - w[k + 2] * 9) * h; w[k] += w[k + 2] * h; } } P[96 + i * 2] = w[0]; P[97 + i * 2] = w[1]; }); c.a.forEach((o, i) => P.set(o.p, 24 + i * 3)); this.P.push(P); c.step(); c.step();
+      if (c.win >= 0 && c.t > c.T + 4.4 || this.P.length > 6000) { this.end = this.P.length; break; }
+    } while (performance.now() < e);
+  }
+  lock() {
+    while (!this.end) this.work(30); const c = this.c, D = Drift; this.outs = c.out.map(x => x || 1e9); this.tw = c.T; this.tz = this.tw + .5; this.tk = this.tw + 1.35; this.dur = this.tk + 2.7; this.pt = Array(24).fill(1e9); c.pops.forEach(q => this.pt[q[1] * 3 + q[2]] = q[0]); this.o6 = [...this.outs].sort((a, b) => a - b)[5]; this.o5 = [...this.outs].sort((a, b) => a - b)[4];
+    this.sm = c.thr.filter(q => q[2] === 2 && q[0] > this.o6 - .3 && q[0] + D.tf < this.tw + .1).map(q => q[0] + D.tf - .2); this.wa = []; c.thr.forEach(q => { const l = this.wa.at(-1); if (q[2] < 3) return; if (l && q[0] - l[1] < .5) l[1] = q[0]; else this.wa.push([q[0], q[0]]); }); this.cb = 0; this.lp = -9; this.dc = c.log.map((_, i) => this.hue[(i * 5 + 3) % 8]);
+  }
+  async main() { this.ph = 'main'; this.t = 0; this.lock(); await T.run(this.dur, u => { const t = u * this.dur, dt = t - this.t; this.t = t; this.step(t, dt, T.speed > 5); }); }
+  step(t, dt, quiet) {
+    const st = this.st, D = Drift, pk = this.pk, k = clamp(t * 120, 0, this.end - 1), i0 = Math.floor(k), f = k - i0, A = this.P[i0], B = this.P[Math.min(i0 + 1, this.end - 1)], at = j => A[j] + (B[j] - A[j]) * f, tmp = this.tp1 ??= { v: new THREE.Vector3(), d: new THREE.Vector3(), e: new THREE.Vector3(), s: new THREE.Vector3(), q: new THREE.Quaternion(), r: new THREE.Quaternion(), M: new THREE.Matrix4(), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, -1), c: new THREE.Color() }, { v, d, e, s, q, r, M, Y, Z } = tmp;
+    // 玉。紐の引く向きへ傾き、落ちるときは一定の速さで回る
+    const eye = this.ey ??= pk.b.map(() => new THREE.Vector3()); pk.b.forEach(({ m }, i) => { const j = i * 3; m.position.set(at(j), at(j + 1), at(j + 2)); m.visible = m.position.y > -14; q.setFromUnitVectors(Y, v.set(at(96 + i * 2), 1, at(97 + i * 2)).normalize()); r.setFromAxisAngle(Y, -m.position.x * .05); m.quaternion.multiplyQuaternions(q, r); const w = t - this.outs[i]; if (w > 0) { r.setFromAxisAngle(v.set(i % 2 ? 1 : -1, 0, i % 3 ? .5 : -.6).normalize(), w * 2.6); m.quaternion.premultiply(r); } eye[i].set(0, D.R + .16, 0).applyQuaternion(m.quaternion).add(m.position); });
+    // 風船と紐。割れると、紐は縮んで金具へ戻る
+    const put = (m, i, p, qq, x, y, z) => m.setMatrixAt(i, M.compose(p, qq, s.set(x, y, z))); for (let i = 0; i < 24; i++) {
+      const u = Math.floor(i / 3), j = 24 + i * 3, dead = t - this.pt[i], E = eye[u]; v.set(at(j), at(j + 1), at(j + 2)); d.copy(v).sub(E); const l = d.length(); d.divideScalar(l || 1); q.setFromUnitVectors(Y, d); let w = 0; for (let n = u * 3; n < u * 3 + 3; n++) if (t > this.pt[n]) w = Math.max(w, Math.exp(-(t - this.pt[n]) * 6) * Math.sin((t - this.pt[n]) * 32)); const on = dead < 0; put(this.bl, i, v, q, on ? 1 + w * .07 : 0, on ? 1 - w * .09 : 0, on ? 1 + w * .07 : 0); const L1 = Math.max(0, l - .62) * (on ? 1 : 1 - clamp(dead / .12)); put(this.sl1, i, E, q, L1 > 0 ? .012 : 0, L1, L1 > 0 ? .012 : 0);
+    }
+    // お祝いの風船
+    const w0 = t - this.tw - .1; let n = 24; if (w0 > 0) for (const o of this.sw) { const a = w0 - o.at * .8; v.set(o.x + Math.sin(a * 1.6 + o.p) * .35, -13 + Math.max(0, a) * o.v, o.z); q.setFromAxisAngle(d.set(0, 0, 1), Math.cos(a * 1.6 + o.p) * -.12); put(this.sb, n - 24, v, q, o.s, o.s, o.s); v.y -= 1.75 * o.s; put(this.sl1, n, v, q, .014, 1.13 * o.s, .014); n++; } this.bl.count = 24; this.sb.count = n - 24; this.sl1.count = n; this.bl.instanceMatrix.needsUpdate = this.sb.instanceMatrix.needsUpdate = this.sl1.instanceMatrix.needsUpdate = true;
+    // ダーツ。投げた所からの動きは、記録した位置と速度から求める
+    n = 0; this.c.log.forEach((g, i) => { if (t < g[0][0] || n >= 14) return; let a = g[0]; for (const x of g) if (x[0] <= t) a = x; const h = t - a[0], b = this.c.clang.find(x => x[2] === i && x[0] <= t); v.set(a[1] + a[4] * h, a[2] + a[5] * h - D.g / 2 * h * (h + D.H), a[3] + a[6] * h); if (v.z < -20 || v.y < -13) return; d.set(a[4], a[5] - D.g * h, a[6]).normalize(); q.setFromUnitVectors(Z, d); if (b) q.multiply(r.setFromAxisAngle(e.set(1, .3, 0).normalize(), (t - b[0]) * 11)); else q.multiply(r.setFromAxisAngle(Z, t * 7 + i)); if (this.near0 !== undefined && v.z > this.near0) return; put(this.dm, n, v, q, 1.12, 1.12, 1.12); this.dm.setColorAt(n, this.dc[i]); e.copy(v).addScaledVector(d, -1.05); const len = b ? 0 : Math.min(3.2, (t - g[0][0]) * 20); put(this.tm, n, e, q, 1, 1, len || 1e-6); n++; }); this.dm.count = this.tm.count = n; this.dm.instanceMatrix.needsUpdate = this.tm.instanceMatrix.needsUpdate = true; if (n) this.dm.instanceColor.needsUpdate = true;
+    // 割れた風船の切れ端。ゴムが縮みながら四方へ飛び、ひらひら落ちる
+    let a = 0, b = 0; for (const [tp, u, j, , x, y, z, kd] of this.c.pops) { const w = t - tp; if (w < 0 || w > 1.5) continue; const R = seeded(u * 31 + j * 7 + kd * 131 + 5); if (w < .11 && b < 10) { put(this.bu, b, v.set(x, y, z + .3), st.cam.quaternion, .5 + w * 9, .5 + w * 9, 1); this.bu.setColorAt(b, tmp.c.copy(this.hue[u]).lerp(tmp.c2 ??= new THREE.Color('#ffffff'), .55)); b++; } const fr = (1 - Math.exp(-w * 5)) / 5; for (let i = 0; i < 13 && a < 200; i++) { const c = R() * 2 - 1, g = R() * TAU, h = Math.sqrt(1 - c * c), sp = 4 + R() * 5, dx = Math.cos(g) * h, dz = Math.sin(g) * h; v.set(x + dx * (.42 + sp * fr), y + c * (.42 + sp * fr) - 1.9 * (w - fr), z + dz * (.42 + sp * fr)); q.setFromAxisAngle(d.set(R() - .5, R() - .5, R() - .5).normalize(), R() * TAU + w * (5 + R() * 9)); const S1 = (.55 + R() * .5) * (w < .05 ? 1.25 : 1) * (1 - clamp((w - .9) / .6)); put(this.pc, a, v, q, S1 * .75, S1, S1); this.pc.setColorAt(a, this.hue[u]); a++; } } this.pc.count = a; this.bu.count = b; this.pc.instanceMatrix.needsUpdate = this.bu.instanceMatrix.needsUpdate = true; if (a) this.pc.instanceColor.needsUpdate = true; if (b) this.bu.instanceColor.needsUpdate = true;
+    // 気球、空の色、残っている玉が入る枠
+    for (const o of this.hb) o.o.position.set(o.x + Math.sin(t * .12 + o.p) * .8, o.y + Math.sin(t * .35 + o.p) * .5, o.o.position.z); let left = 0; for (const x of this.outs) if (t < x) left++; const td = t < D.Tb ? 0 : [.62, .62, .6, .46, .33, .22, .14, .07, 0][left]; this.day += (td - this.day) * (1 - Math.exp(-dt * .9)); this.sk.time(this.day, st, dt); this.sk.cm.color.multiplyScalar(.75); this.sk.cm.emissiveIntensity = .28; this.left = left; this.room(t);
+    if (this.ph === 'main') this.sfx(t, quiet);
+  }
+  // まだ浮いている玉と風船が、すべて入る枠。落ちた玉は少しの間だけ残す
+  room(t) {
+    const m = this.tall ? .95 : 1.25; if (t < Drift.Tb - .4) { const x = 3.5 * Drift.sp[8] + m; this.bx = [-x, x, -.35, 3.85]; return; } let a = 99, b = -99, c = 99, d = -99; const D = Drift; this.outs.forEach((o, i) => { if (t > o + .55) return; const k = Math.floor(clamp(Math.min(t, o) * 120, 0, this.end - 1)), P = this.P[k], x = P[i * 3], y = P[i * 3 + 1]; a = Math.min(a, x - m); b = Math.max(b, x + m); c = Math.min(c, y - D.R - .3); for (let j = i * 3; j < i * 3 + 3; j++) if (t < this.pt[j] + .4) d = Math.max(d, P[25 + j * 3] + .55); d = Math.max(d, y + 1); }); if (a < 99) this.bx = [a, b, c, d];
+  }
+  // 音と揺れ
+  sfx(t, quiet) {
+    const st = this.st, D = Drift, c = this.c; if (quiet) { while (this.pi < c.pops.length && c.pops[this.pi][0] < t) this.pi++; return; }
+    c.at.forEach((x, i) => this.ev('r' + i, t > x + .95, () => { S.key(i + 1); S.noise(.3, { f: 500, to: 1500, q: 1, v: .14, soft: .1 }); })); this.ev('go', t > D.Tb - .15, () => { S.tone(1760, .32, { type: 'square', v: .1, rev: 1 }); S.cheer(1.6); S.level = 2; });
+    this.wa.forEach(([a, b], i) => { this.ev('w' + i, t > a - .1, () => S.roll(true)); this.ev('x' + i, t > b + D.tf + .06 && t < this.o6, () => S.roll(false)); }); c.thr.forEach(([x], i) => this.ev('t' + i, t > x + .3, () => S.noise(.24, { f: 2600, to: 800, q: 1.3, v: .24, soft: .05 })));
+    for (; this.pi < c.pops.length && c.pops[this.pi][0] < t; this.pi++) { const [x, , , n] = c.pops[this.pi]; if (t - x > .1) continue; const e = n ? .8 : 1; this.cb = x - this.lp < .65 ? this.cb + 1 : 0; this.lp = x; S.noise(.014, { f: 5200, q: .4, v: 1.2 * e }); S.noise(.07, { f: 1500, to: 420, q: .5, v: 1.5 * e, rev: 1 }); S.tone(190, .1, { type: 'sine', to: 55, v: .55 * e }); S.tone(620 * 1.09 ** Math.min(this.cb, 9), .16, { type: 'triangle', v: .24 * e, rev: 1 }); st.shake = Math.max(st.shake, n ? .07 : .16); if (!n && this.pi < 22) { S.miss(); S.tone(1150, .8, { type: 'sine', to: 170, v: .16, rev: 1 }); } }
+    c.clang.forEach(([x], i) => this.ev('c' + i, t > x, () => { S.tone(1650, .16, { type: 'triangle', v: .25, rev: 1 }); S.noise(.03, { f: 4600, q: 6, v: .4 }); })); c.near.forEach(([x, , lo], i) => x < this.tw && this.ev('n' + i, t > x, () => { const e = 1 - lo / .4; S.noise(.3, { f: 1500, to: 520, q: 1, v: .12 + e * .2, soft: .03 }); }));
+    this.ev('t3', t > this.o5, () => { S.tension(true); S.cheer(1); }); this.ev('t2', t > this.o6 + .3, () => { S.roll(true, true); S.heart(); }); this.sm.forEach((x, i) => { this.ev('s' + i, t > x, () => { S.heart(); this.slowmo(.3, .85); }); this.ev('u' + i, t > x + .5, () => S.heart()); });
+    this.ev('win', t > this.tw, () => { S.roll(false); S.tension(false); S.impact(3); S.cheer(2.2); this.jolt(.5); this.slowmo(.35, .5); glow(COL[colOf(this.n)]); }); this.ev('zm', t > this.tz, () => { S.fly(); this.pk.sharp(); });
+    this.ev('end', t > this.tk, () => { S.impact(3.4); S.burst(st.heat); this.jolt(.5); st.kick = opt.calm ? 0 : .7; glow(COL[colOf(this.n)]); this.tell(this.n); live(`${L[colOf(this.n)]}の${this.n}番`); }); this.ev('ff', t > this.tk + .22, () => { S.cheer(2.4); S.fanfare(); }); for (let i = 0; i < 5; i++) this.ev('fw' + i, t > this.tk + .4 + i * .32, () => { S.boom(); this.spark(i); });
+  }
+  film(dt) {
+    super.film(dt); const h = this.st; if (this.ph !== 'main') return; const oy = this.oy, d = this.day / .62, b = this.pk.b[this.win].m.position, w = clamp((this.t - this.tz) / .6); this.near0 = h.cam.position.z - 1.1; h.key.intensity = lerp(.95, .85, d); h.s.environmentIntensity = lerp(.62, .46, d); h.pl.position.set(0, oy + 4, 11); h.pl.distance = 40; h.pl.color.set('#ffe9cf'); h.pl.intensity = lerp(24, 95, d); h.back.position.set(-7, oy + 6, -9); h.back.distance = 40; h.back.color.set('#fff0d0').lerp(this.C2 ??= new THREE.Color('#ff9a5c'), d); h.back.intensity = lerp(60, 260, d); h.lamp.position.set(b.x + 1.1, oy + b.y + 1.2, b.z + 2.6); h.lamp.distance = 9; h.lamp.color.set('#fff1d8'); h.lamp.intensity = 6 * w; this.sk.dome.position.copy(h.cam.position); this.sk.dome.position.y -= oy;
+  }
+  view() {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), t = this.t, tall = this.tall, D = Drift; if (t > this.tz) { const b = this.pk.b[this.win].m.position, z = clamp((t - this.tk) / 3) * .15; return { shot: 'sky', p: V(b.x + .2, b.y + .42, b.z + (tall ? 4.5 : 3.5) - z), l: V(b.x, b.y + (tall ? .3 : .24), b.z), f: 46, lag: 5 }; }
+    const [a, b, c, d] = this.bx, x = (a + b) / 2, y = (c + d) / 2, q = this.far2(d - c + .5, b - a) + .6, o = Math.sin(t * .4) * .5, p = V(x * .85 + o, y - .1, q), l = V(x, y, 0); if (t < 2.7) { const u = ease.io(clamp(t / 2.7)); return { shot: 'sky', p: V(-4.6, -2.6, 7.4).lerp(p, u), l: V(-3.4, -.9, 0).lerp(l, u), f: 46, lag: 20 }; }
+    return { shot: 'sky', p, l, f: 46, lag: lerp(20, 2.6, clamp((t - 2.7) / .8)) };
   }
 }
 
@@ -2846,12 +2994,12 @@ function menu() {
 const closeAll = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
 const pack = () => ({ mode: G.mode, code: G.code, rv: G.rivals?.map(r => r.code), drawn: G.drawn, score: G.score, combo: G.combo, first: G.first, more: G.more, winners: G.winners });
 const opened = () => new Set(G.drawn);
-const SHOWS = ['本物のビンゴマシン', 'コースター', 'パチンコ盤', 'ドミノ倒し', 'ボウリング', '宇宙旅行', 'ルーレット', 'クレーンゲーム', 'ゴルフ', '大玉から逃走', 'プレス工場', '深海', 'リング脱出', 'スロット', 'ハンマー', '超音速', '全球サバイバル', '居合斬り', 'ガチャガチャ', '玉転がしレース', '大回転ホイール'];
+const SHOWS = ['本物のビンゴマシン', 'コースター', 'パチンコ盤', 'ドミノ倒し', 'ボウリング', '宇宙旅行', 'ルーレット', 'クレーンゲーム', 'ゴルフ', '大玉から逃走', 'プレス工場', '深海', 'リング脱出', 'スロット', 'ハンマー', '超音速', '全球サバイバル', '居合斬り', 'ガチャガチャ', '玉転がしレース', '大回転ホイール', '風船サバイバル'];
 // 全球サバイバルが入る球数。12球目から18球目のどこかで1回、その後は14球から16球おき。ゲームごとの符号から決めるので、読み込み直しても1球もどしても変わらない。出る番号とは関係ない。残りが8球を切る終盤には出さない
 const grand = code => { let s = 7; for (const c of code) s = Math.imul(s ^ c.charCodeAt(0), 16777619); const f = seeded(s), a = []; for (let k = 12 + Math.floor(f() * 7); k <= 68; k += 14 + Math.floor(f() * 3)) a.push(k); return a; };
 // それ以外の順番。最初の1球は本物のビンゴマシン。長い演出は全種類を一巡するまで同じものを出さず、2回ごとに短い演出を1回はさんで緩急をつける。短い演出も全種類を一巡させる。同じ演出は続けない
 // 候補の番号が見える演出(RIVALS)だけは、応援を楽しめるように一巡の中で2回ずつ、間をあけて出す。残りの球がNEEDの数を切ったら、候補が足りないので出さない
-const RIVALS = [19], NEED = { 19: 8, 20: 12 };
+const RIVALS = [19, 21], NEED = { 19: 8, 20: 12, 21: 8 };
 let bag = [], fast = [], lastShow = -1, lastFast = -1; const mixed = a => a.sort(() => Math.random() - .5);
 const brief = () => { if (!fast.length) { fast = mixed([13, 14, 17, 20]); if (fast.at(-1) === lastFast) fast.reverse(); } return lastFast = fast.pop(); };
 const deal = first => {
