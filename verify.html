@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>ドパビンゴ 不正がないかの確認</title>
+<style>
+body{margin:0 auto;max-width:640px;padding:20px 16px 48px;background:#fff3d9;color:#2a0209;font:16px/1.7 "Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif}
+h1{font-size:26px;margin:0 0 8px}h2{font-size:19px;margin:28px 0 6px}p{margin:0 0 10px}
+.seal,.nums{display:grid;gap:4px 8px;background:#fff;border-radius:12px;padding:12px;text-align:center;font:700 20px/1.4 ui-monospace,Consolas,monospace}
+.seal{grid-template-columns:repeat(4,1fr)}.nums{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+details{margin-top:28px}summary{cursor:pointer;font-weight:700}
+#res{padding:12px 16px;border-radius:12px;font-weight:700;background:#fff}#res.ok{background:#0d6b3a;color:#fff}#res.ng{background:#c90f22;color:#fff}
+code{overflow-wrap:anywhere;font-size:14px}
+</style></head><body>
+<h1>不正がないかの確認</h1><p id="res" role="status">計算しています…</p>
+<main id="out" hidden>
+<h2>1. 写真と見比べる</h2><p>始める前に撮った写真と、64文字すべてが同じか確かめてください。<strong>違えば、すり替えがあります。</strong></p><div class="seal" id="seal"></div>
+<h2>2. 参加者の言葉を確かめる</h2><p>入力された言葉: <strong id="word"></strong></p><p id="noword" hidden>合言葉がないため、進行役が都合のよい封印を選び直していないことは確かめられません。</p>
+<h2>3. 番号を見比べる</h2><p>会場で出た順番と同じか確かめてください。</p><div class="nums" id="nums"></div>
+<h2>この検証で分かること</h2><p>1から3がすべて合えば、玉の出る順番は1球目の前に決まっていて、途中で変えられていません。</p><p>進行役と言葉を決めた人全員が組んでいた場合や、進行役が先の番号をのぞいていた場合は、分かりません。</p>
+<details><summary>くわしい計算方法(技術者向け)</summary>
+<h2>参考: 端末の履歴</h2><p id="ev"></p>
+<h2>自分で計算する</h2><p>「封印」は証拠の番号、「合言葉」は参加者の言葉のことです。SHA-256が破られていないことが前提です。</p><p>種: <code id="seed"></code></p><p>封印は <code>SHA-256("dopabingo-v1|seal|" + 種)</code>。乱数は <code>SHA-256("dopabingo-v1|order|" + 種 + "|" + 合言葉 + "|" + 回数)</code> を回数0から順に作り、4バイトずつ(ビッグエンディアン)使います。1から75を並べ、iを74から1まで減らしながら、乱数を(i+1)で割った余りjの場所と入れ替えます。(i+1)の倍数で2の32乗以下の最大値以上の乱数は捨てます。</p>
+</details>
+</main>
+<script>
+// 本体とは別に、ブラウザー標準のSHA-256で計算し直す
+const $ = id => document.getElementById(id), sha = async s => new DataView(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+const cells = (el, a) => el.replaceChildren(...a.map(x => { const e = document.createElement('span'); e.textContent = x; return e; }));
+async function order(s, w) {
+  const a = [...Array(75).keys()].map(i => i + 1); let v, k = 8, c = 0;
+  for (let i = 74; i > 0; i--) { const n = i + 1, lim = 2 ** 32 - 2 ** 32 % n; let x; do { if (k === 8) { v = await sha(`dopabingo-v1|order|${s}|${w}|${c++}`); k = 0; } x = v.getUint32(4 * k++); } while (x >= lim); const j = x % n, t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+const show = (c, t) => { $('res').className = c; $('res').textContent = t; };
+async function main() {
+  $('out').hidden = true; let r;
+  try { const b = atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/')); r = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0)))); if (!/^[0-9a-f]{64}$/.test(r.s) || typeof r.w !== 'string' || !Array.isArray(r.d) || !r.d.length || r.d.length > 75) throw 0; } catch { return show('ng', '検証できる記録がありません。「抽選の記録」で作ったリンクを、最後まで欠けずに開いてください。'); }
+  if (!globalThis.crypto?.subtle) return show('ng', 'このページはhttpsで開いてください。');
+  const h = await sha(`dopabingo-v1|seal|${r.s}`), hex = [...Array(32).keys()].map(i => h.getUint8(i).toString(16).padStart(2, '0')).join(''), o = await order(r.s, r.w), bad = r.d.findIndex((n, i) => n !== o[i]);
+  cells($('seal'), hex.match(/.{4}/g)); $('word').textContent = r.w || 'なし'; $('noword').hidden = !!r.w; cells($('nums'), r.d); $('seed').textContent = r.s;
+  const ev = Array.isArray(r.ev) ? r.ev : []; $('ev').textContent = `取り消し${ev.filter(e => e?.[0] < 0).length}回。端末の自己申告なので、証明にはなりません。`; $('out').hidden = false;
+  bad < 0 ? show('ok', `${r.d.length}球の順番に、計算上の食い違いはありません。続けて、下の1から3を自分の目で見比べてください。`) : show('ng', `${bad + 1}球目が計算と合いません。記録が書き換えられています。`);
+}
+const run = () => main().catch(e => show('ng', '計算に失敗しました: ' + e)); addEventListener('hashchange', run); run();
+</script></body></html>
